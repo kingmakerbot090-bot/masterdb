@@ -1,0 +1,17 @@
+# Data: raw zips, extracted JSON, and derived tables are all gitignored.
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

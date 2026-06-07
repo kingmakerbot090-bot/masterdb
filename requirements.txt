@@ -1,0 +1,12 @@
+# MVP dependencies. Kept lean -- only what Step 1 needs is used today;
+# the rest are pinned-by-major for the steps that follow.
+pandas>=2.0
+pyarrow>=14.0      # Parquet engine for pandas
+duckdb>=0.10       # ad-hoc querying of the parquet tables (Step 1 joins)
+pytest>=7.4        # leakage + row-count guards
+
+# --- used from Step 2 onward (fair-odds model), listed now so the env is ready
+numpy>=1.24
+scikit-learn>=1.3  # logistic regression + Brier score / calibration
+matplotlib>=3.7    # calibration plot
+requests>=2.31     # The Odds API client (ingest/odds.py)

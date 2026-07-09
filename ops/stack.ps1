@@ -7,6 +7,8 @@
 #   3. edge_dashboard  (:8530) -- the arbs/analysis UI (optional but cheap)
 #   4. price_poller            -- appends live prices to data/processed/price_history.jsonl
 #   5. size_feed               -- polls public size JSON -> data/live/live_sizes.json
+#   6. shadow_exec             -- SHADOW arb executor. Places NOTHING. Its log is the only
+#                                 evidence base for the go/no-go on real placement.
 #
 # Run at boot AND every ~5 min from Task Scheduler; it doubles as start + watchdog.
 # Logs to ops/logs/stack.log. See ops/README.md for the Task Scheduler setup.
@@ -82,18 +84,38 @@ function Feed-Fresh([int]$maxAgeSec = 45) {
     return (((Get-Date) - (Get-Item $f).LastWriteTime).TotalSeconds -lt $maxAgeSec)
 }
 function Scrapers-Alive([int]$maxAgeSec = 25) {
-    # The real signal. The export now carries book_age: seconds since each book's last
-    # SUCCESSFUL extract. If the freshest book is stale, the browsers are wedged even
-    # though the writer keeps stamping the file.
+    # The real signal. The export carries book_age: seconds since each book's last SUCCESSFUL
+    # extract. If the freshest book is stale, the browsers are wedged even though the writer
+    # keeps stamping the file.
+    #
+    # CRITICAL: book_age is measured WHEN THE FILE IS WRITTEN. If the writer itself dies, the
+    # file freezes and its book_age values freeze with it -- so a book that last extracted an
+    # hour ago still reports "0.8s" forever, and this function calls a dead stack healthy. That
+    # is not hypothetical: on 2026-07-10 the export writer died, live_odds.json sat 531s stale
+    # with SkyExch=0.8 baked into it, Scrapers-Alive returned true, section 2 therefore never
+    # reopened the keep-alive tab, and the stack could not self-heal. Same shape as the
+    # inverted per-cell freshness bug: a frozen snapshot reports maximum freshness.
+    #
+    # Add the FILE's own age. The result is seconds since the last successful extract as of NOW,
+    # which is the quantity we actually meant all along.
     $f = Join-Path $REPO 'data\live\live_odds.json'
     if (-not (Test-Path $f)) { return $false }
+    $fileAge = ((Get-Date) - (Get-Item $f).LastWriteTime).TotalSeconds
+    if ($fileAge -ge $maxAgeSec) { return $false }   # writer dead => nothing is being scraped
     try { $j = Get-Content -Raw -Path $f | ConvertFrom-Json } catch { return $false }
+
+    # IDLE, not broken. Between matches nothing is selected, so no book extracts and book_age is
+    # empty. Reporting that as "scrapers dead" makes section 2 kill and reopen the keep-alive
+    # Chrome on EVERY tick, forever, all night -- and raises an unhealthy alert for a stack that
+    # is working perfectly. A live writer with no active match is the correct idle state.
+    if ([string]::IsNullOrWhiteSpace([string]$j.active)) { return $true }
+
     if ($null -eq $j.book_age) { return (Feed-Fresh 45) }   # pre-book_age feed: fall back
     $ages = @()
     foreach ($p in $j.book_age.PSObject.Properties) { $ages += [double]$p.Value }
-    if ($ages.Count -eq 0) { return $false }
+    if ($ages.Count -eq 0) { return $false }   # active match but no book extracted at all
     $min = ($ages | Measure-Object -Minimum).Minimum
-    return ($min -lt $maxAgeSec)
+    return (($min + $fileAge) -lt $maxAgeSec)
 }
 function KeepAlive-Chrome {
     # A REAL keep-alive Chrome (not just any process whose args mention the profile).
@@ -194,18 +216,48 @@ if (-not (Proc-Running "size_feed.py")) {
         -RedirectStandardError  (Join-Path $LOGDIR "size_feed_err.log")
 }
 
-# ---- 6. health verdict + alert on two consecutive failures ------------------
+# ---- 6. shadow_exec (SHADOW arb executor -- places nothing, risks nothing) --
+# The one process that was NOT supervised, and the only one whose output decides whether real
+# money is ever placed. On 2026-07-09 it died twice mid-match (23:44 and 00:19:31) and nothing
+# noticed either time, costing ~14 overs of the arb-densest window of the chase. Both times its
+# stdout and stderr logs were EMPTY, so the cause is still unknown -- hence -u below.
+#
+# -u (unbuffered): without it Python buffers stdout/stderr, and a process that is killed or dies
+# abruptly loses whatever a traceback had written but not flushed. That is exactly why both
+# deaths left a 0-byte shadow_err.log and no explanation. Never diagnose a silent death twice.
+#
+# Safe to run continuously: shadow_exec idles while no match is live, and it PLACES NOTHING.
+if (-not (Proc-Running "shadow_exec.py")) {
+    # Count restarts so a process that dies repeatedly is visible instead of looking like it
+    # was simply never started. A rising count across ticks is the signature of a crash loop.
+    $SFLAG = Join-Path $STATE "shadow_restarts.count"
+    $sn = 0
+    if (Test-Path $SFLAG) { $sn = [int](Get-Content $SFLAG -ErrorAction SilentlyContinue | Select-Object -First 1) }
+    $sn = $sn + 1
+    "$sn" | Set-Content -Path $SFLAG -Encoding ascii
+    Log "shadow_exec DOWN -> starting (restart #$sn; check ops/logs/shadow_err.log if this keeps rising)"
+    Start-Process -FilePath $SYS_PY -ArgumentList '-u','shadow_exec.py','--watch','--stake','500' `
+        -WorkingDirectory $EDGE -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $LOGDIR "shadow_out.log") `
+        -RedirectStandardError  (Join-Path $LOGDIR "shadow_err.log")
+}
+
+# ---- 7. health verdict + alert on two consecutive failures ------------------
 $p8501  = Port-Up 8501
 $p8530  = Port-Up 8530
 $fresh  = Feed-Fresh 45
 $scrape = Scrapers-Alive
 $poll   = Proc-Running 'price_poller.py'
 $sizef  = Proc-Running 'size_feed.py'
-$healthy = ($p8501 -and $fresh -and $scrape -and $poll)
+$shadow = Proc-Running 'shadow_exec.py'
+# shadow_exec counts toward health: a dead shadow is a silently empty evidence base, which is
+# worse than a noisy one. It is checked AFTER its start block above, so a fresh start reads true.
+$healthy = ($p8501 -and $fresh -and $scrape -and $poll -and $shadow)
 
 Log ("check done | 8501=" + $p8501 + " 8530=" + $p8530 +
      " feedFresh=" + $fresh + " scrapersAlive=" + $scrape +
-     " poller=" + $poll + " sizefeed=" + $sizef + " healthy=" + $healthy)
+     " poller=" + $poll + " sizefeed=" + $sizef + " shadow=" + $shadow +
+     " healthy=" + $healthy)
 
 # One bad check can just be a start-up window; two in a row is a real outage.
 $FLAG = Join-Path $STATE "stack_unhealthy.count"
@@ -217,7 +269,7 @@ if ($healthy) {
     $n = $n + 1
     "$n" | Set-Content -Path $FLAG -Encoding ascii
     if ($n -eq 2) {
-        $msg = "cricket stack UNHEALTHY: 8501=$p8501 feedFresh=$fresh scrapersAlive=$scrape poller=$poll"
+        $msg = "cricket stack UNHEALTHY: 8501=$p8501 feedFresh=$fresh scrapersAlive=$scrape poller=$poll shadow=$shadow"
         if (Notify $msg) { Log "ALERT sent to ntfy" }
         else { Log "ALERT: $msg  (set CRICKET_NTFY_TOPIC to get this on your phone)" }
     }

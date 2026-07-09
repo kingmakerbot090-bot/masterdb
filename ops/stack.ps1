@@ -151,7 +151,13 @@ if (-not (Scrapers-Alive)) {
     $chrome = Find-Chrome
     if ($chrome) {
         Log "no live :8501 scraping session -> opening keep-alive Chrome tab"
-        $kaArgs = @('--new-window','--start-minimized',"--user-data-dir=$kaProfile",'http://localhost:8501')
+        # The profile path contains a space ("Kanav Chopra"), and CreateProcess splits the
+        # argument string on spaces. Unquoted, Chrome received "--user-data-dir=C:\Users\Kanav"
+        # plus junk, silently fell back to the DEFAULT profile, and handed the URL to the
+        # user's ordinary browser. state\keepalive_profile was therefore never created, and
+        # KeepAlive-Chrome (which matches on that path) never saw the tab it had just opened.
+        # Quote the value so the path survives as one argument.
+        $kaArgs = @('--new-window','--start-minimized',"--user-data-dir=`"$kaProfile`"",'http://localhost:8501')
         Start-Process -FilePath $chrome -ArgumentList $kaArgs
     } else {
         Log "WARN: Chrome not found - scraper session cannot be auto-triggered"

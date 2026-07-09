@@ -58,17 +58,36 @@ def leg_commissions(o: dict, override: float | None = None) -> tuple[float, floa
             comm_model.commission_for(sess_book, comm_model.SESSION))
 
 
-def _load():
+def _load(include_legacy: bool = False):
+    """Load shadow orders, EXCLUDING the pre-dedup (v1) log by default.
+
+    v1 orders were written before shadow_exec deduped continuously-present arbs: a standing
+    quote pair was re-logged every ~3.35s and each copy carries the full P&L, so summing them
+    multiplies the result by however many times each arb happened to be re-counted (measured:
+    281 rows for 48 distinct arbs). They are not a larger sample of the same thing — they are
+    the same thing counted repeatedly. Abandoned orders (feed died mid-flight) are dropped too:
+    they were never checked at every horizon."""
     if not ORDERS.exists():
-        return []
-    return [json.loads(l) for l in ORDERS.read_text(encoding="utf-8").splitlines() if l.strip()]
+        return [], 0
+    allo = [json.loads(l) for l in ORDERS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    legacy = [o for o in allo if o.get("v", 1) < 2]
+    if include_legacy:
+        return [o for o in allo if not o.get("abandoned")], len(legacy)
+    keep = [o for o in allo if o.get("v", 1) >= 2 and not o.get("abandoned")]
+    return keep, len(legacy)
 
 
-def evaluate(o: dict, L: str, override: float | None = None) -> dict | None:
+def evaluate(o: dict, L: str, override: float | None = None,
+             naked: str = "worst") -> dict | None:
     """Realised outcome of one order at latency checkpoint L, net of PER-LEG commission (the
     premium leg is charged its book's premium rate, the session leg its book's session rate;
     see commission.py). `override` forces a single flat rate on both legs. None if not checked
-    at L."""
+    at L.
+
+    `naked` controls the un-exitable legged case (no opposite quote):
+      "worst" (default) — you hold the leg to settlement and can lose the FULL stake.
+      "est"             — legacy: loss = stake * detected_edge%. Optimistic; kept for comparison.
+    """
     if L not in o.get("surv", {}):
         return None
     comm_prem, comm_sess = leg_commissions(o, override)
@@ -80,31 +99,57 @@ def evaluate(o: dict, L: str, override: float | None = None) -> dict | None:
     edge_L = o["surv"].get(L)
 
     if edge_L is not None:                              # ── CASHED ──
-        d1 = legs.get("prem") or prem0
-        d2 = legs.get("sess") or sess0
-        inv = 1.0 / d1 + 1.0 / d2
-        ret = total / inv
-        s1, s2 = ret / d1, ret / d2                    # stakes that equalise the return
+        # SEQUENTIAL, as the stated policy says: the premium leg was placed FIRST, at its
+        # DETECTED odds (prem0) — that price is already struck and cannot be re-chosen. Only the
+        # session leg is placed at time L. Re-splitting BOTH legs at their L-time prices (the
+        # old behaviour) is hindsight-optimal sizing: it silently lets the premium leg drift
+        # richer and books the gain.
+        d1 = prem0
+        d2 = legs.get("sess")
+        measured = d2 is not None
+        if d2 is None:                                 # legacy order: no per-leg capture
+            d2 = sess0
+        s1 = ps                                        # premium stake, committed at detection
+        ret = s1 * d1                                  # return if the premium leg wins
+        s2 = ret / d2                                  # session stake that equalises the return
+        outlay = s1 + s2
         # exactly one leg wins; commission bites the WINNING leg's profit at THAT book's rate.
         # The GUARANTEED amount after commission is the worse of the two outcomes.
         prof_prem_wins = (ret - s1) * (1.0 - comm_prem) - s2
         prof_sess_wins = (ret - s2) * (1.0 - comm_sess) - s1
-        measured = bool(legs.get("prem") and legs.get("sess"))
         return {"outcome": "cashed", "pnl": round(min(prof_prem_wins, prof_sess_wins), 2),
-                "gross": round(ret - total, 2),
+                "gross": round(ret - outlay, 2),
                 "basis": "measured" if measured else "quoted",
+                "outlay": round(outlay, 2),
                 "unwind": None, "edge_L": edge_L}
 
     # ── LEGGED — premium filled, session aborted, unwind the premium leg ──
-    prem_now = legs.get("prem")
-    if prem_now:
-        g = ps * (prem0 - prem_now) / prem_now          # green-up on the held leg
-        pnl = g * (1.0 - comm_prem) if g > 0 else g     # premium-book commission on a winning unwind
-        return {"outcome": "legged", "pnl": round(pnl, 2), "gross": round(g, 2),
-                "basis": "measured", "unwind": prem_now, "edge_L": None}
-    # no unwind price available (quote pulled, or legacy order): conservative modelled loss
-    pnl = -ps * (o.get("detected_edge", 0.0) / 100.0)
-    return {"outcome": "legged", "pnl": round(pnl, 2), "gross": round(pnl, 2), "basis": "est",
+    # To exit a stranded premium BACK bet you must BACK THE OPPOSITE SIDE at the book's own
+    # quote. Unwinding at the same-side price (the old behaviour) assumes a zero spread and
+    # therefore books a loss of ~0 whenever the quote hasn't moved — which is why legging
+    # looked free. The opposite-side price carries the book's margin, and that margin IS the
+    # cost of being legged.
+    opp = legs.get("prem_opp")
+    if opp and opp > 1.0:
+        # Stake o2 on the opposite side to equalise payout across both outcomes:
+        #   original side wins -> s1*d1 - s1 - o2 ;  opposite wins -> o2*opp - s1 - o2
+        # Choose o2 = s1*d1/opp so both outcomes pay the same; that common value is the P&L.
+        o2 = ps * prem0 / opp
+        pnl = ps * prem0 - ps - o2                     # identical under either outcome
+        if pnl > 0:
+            pnl *= (1.0 - comm_prem)
+        return {"outcome": "legged", "pnl": round(pnl, 2), "gross": round(pnl, 2),
+                "basis": "measured", "unwind": opp, "edge_L": None}
+    # No opposite quote -> you CANNOT exit. You hold a naked premium leg to settlement, and it
+    # can lose its entire stake. Booking only `stake * detected_edge%` here (the old fallback)
+    # understates the tail by ~20-50x. Report the true worst case.
+    if naked == "worst":
+        pnl = -ps
+        basis = "naked-worst"
+    else:                                              # legacy behaviour, for comparison only
+        pnl = -ps * (o.get("detected_edge", 0.0) / 100.0)
+        basis = "est"
+    return {"outcome": "legged", "pnl": round(pnl, 2), "gross": round(pnl, 2), "basis": basis,
             "unwind": None, "edge_L": None}
 
 
@@ -130,10 +175,10 @@ def size_scale(o: dict) -> float | None:
     return max(0.0, min(1.0, scale))
 
 
-def summarize(orders, L, override=None):
+def summarize(orders, L, override=None, naked="worst"):
     rows = []
     for o in orders:
-        ev = evaluate(o, L, override)
+        ev = evaluate(o, L, override, naked)
         if ev:
             rows.append((o, ev))
     n = len(rows)
@@ -156,21 +201,37 @@ def summarize(orders, L, override=None):
 
     # ── REALIZABLE-AT-SIZE net ────────────────────────────────────────────────
     # Re-price each CASHED arb to what its published liquidity actually supports: scale its P&L by
-    # size_scale() (min over legs of cap/stake). Where a leg publishes no size (scale None) we can't
-    # prove a fill, so we FALL BACK to the flat-stake P&L and count the arb as UNSIZED. Legging P&L
-    # is left at flat stake (conservative: it only ever shrinks a loss, never inflates profit).
-    cash_pnl_sized = 0.0          # cashed P&L after sizing (sized rows scaled, unsized at flat)
+    # size_scale() (min over legs of cap/stake).
+    #
+    # Where a leg publishes NO size we cannot prove a fill of ANY amount. The old code fell back
+    # to the flat-stake P&L — i.e. it silently assumed a FULL fill — which is how "median fill
+    # 100%, 0 capped" was produced from a log in which almost no order had both legs sized. An
+    # unsized arb is EXCLUDED from net_at_size and reported separately. net_at_size is therefore
+    # the net over arbs we can actually prove fillable, and `unsized_n` is the size of the
+    # blind spot. Legging P&L is left at flat stake (conservative: it only shrinks a loss).
+    # net_at_size must be a net over ONE consistent subset — the orders whose legs both publish a
+    # size — counting BOTH their cashed and their legged outcomes. Adding sized cashed P&L to the
+    # legging losses of unsized orders (an earlier form of this) mixes populations: if a leg's size
+    # is unknown you cannot prove you filled leg 1 either, so that order's legging loss is no more
+    # substantiated than its profit.
+    cash_pnl_sized = 0.0          # cashed P&L over PROVABLY-FILLABLE rows only
+    cash_pnl_unsized = 0.0        # cashed P&L we cannot substantiate (reported, never added)
+    legg_pnl_sized = 0.0          # legging P&L over those SAME provably-fillable rows
     sized_n = 0                   # cashed rows we could actually size
     scales = []                   # observed fill fractions (< 1 == capacity-limited)
     for o, ev in cashed:
         sc = size_scale(o)
         if sc is None:
-            cash_pnl_sized += ev["pnl"]                 # unsized -> flat fallback (current behaviour)
+            cash_pnl_unsized += ev["pnl"]              # UNPROVEN — excluded from net_at_size
         else:
             cash_pnl_sized += ev["pnl"] * sc
             sized_n += 1
             scales.append(sc)
-    net_at_size = cash_pnl_sized + legg_pnl
+    for o, ev in legged:
+        sc = size_scale(o)
+        if sc is not None:
+            legg_pnl_sized += ev["pnl"] * sc
+    net_at_size = cash_pnl_sized + legg_pnl_sized
     med_scale = round(sorted(scales)[len(scales) // 2], 3) if scales else None
     capped_n = sum(1 for s in scales if s < 0.999)      # arbs where liquidity actually binds
     return {"L": L, "n": n, "cashed": len(cashed), "legged": len(legged),
@@ -181,6 +242,8 @@ def summarize(orders, L, override=None):
             "hi_edge_n": len(hi), "hi_edge_pnl": round(hi_pnl, 2),
             "net_fillable": round(cash_pnl - hi_pnl + legg_pnl, 2),
             "cash_pnl_at_size": round(cash_pnl_sized, 2), "net_at_size": round(net_at_size, 2),
+            "cash_pnl_unsized": round(cash_pnl_unsized, 2),
+            "legg_pnl_at_size": round(legg_pnl_sized, 2),
             "sized_n": sized_n, "unsized_n": len(cashed) - sized_n,
             "capped_n": capped_n, "med_scale": med_scale,
             "leg1_stake_total": round(stake_at_risk, 2), "est_legged": est, "rows": rows}
@@ -258,18 +321,22 @@ def build_html(orders, L, all_s, comm_desc, override=None):
     if s["sized_n"]:
         scls = "pos" if s["net_at_size"] >= 0 else "neg"
         ms = f"{s['med_scale']*100:.0f}%" if s['med_scale'] is not None else "—"
-        sized_html = (f'<p><b>Realizable at size:</b> re-pricing each cashed arb to the liquidity its '
-                      f'legs actually publish (SkyExch fancy / TomExch dabba caps from the live size '
-                      f'feed), the net becomes <b class={scls}>{s["net_at_size"]:+.0f}</b> '
-                      f'(cashed sized to caps = +{s["cash_pnl_at_size"]:.0f}). '
-                      f'{s["sized_n"]} of {s["cashed"]} cashed arbs could be sized, of which '
-                      f'<b>{s["capped_n"]}</b> were liquidity-capped (median fill {ms}); '
-                      f'the remaining {s["unsized_n"]} publish no size on some leg and stay at flat stake.</p>')
+        sized_html = (f'<p><b>Realizable at size:</b> over the <b>{s["sized_n"]}</b> of {s["cashed"]} '
+                      f'cashed arbs whose legs BOTH publish a fillable size, the net is '
+                      f'<b class={scls}>{s["net_at_size"]:+.0f}</b> '
+                      f'(cashed, sized to caps = +{s["cash_pnl_at_size"]:.0f}); '
+                      f'<b>{s["capped_n"]}</b> were liquidity-capped (median fill {ms}). '
+                      f'The other <b>{s["unsized_n"]}</b> cashed arbs publish no size on at least one '
+                      f'leg: no fill of any amount can be proven, so their '
+                      f'+{s["cash_pnl_unsized"]:.0f} is <b>EXCLUDED</b> from this figure rather than '
+                      f'assumed to fill.</p>')
     else:
-        sized_html = ('<p><b>Realizable at size:</b> no cashed arb yet carries a published size on '
-                      '<i>both</i> legs, so the size-fed net equals the flat-stake net for now. '
-                      'The live size feed (size_feed.py) is running; restart shadow_exec so new orders '
-                      'capture leg caps, and this figure will diverge from the flat net.</p>')
+        sized_html = (f'<p><b>Realizable at size: UNKNOWN.</b> Not one cashed arb carries a published '
+                      f'size on <i>both</i> legs, so no fill can be proven and the entire '
+                      f'+{s["cash_pnl_unsized"]:.0f} of cashed P&amp;L is unsubstantiated. The flat-stake '
+                      f'net above assumes every leg fills in full — treat it as an upper bound, not an '
+                      f'expectation. Get size_feed.py matching more legs (premium legs publish no size '
+                      f'at all) before believing any of it.</p>')
     body = f"""<div class=wrap>
   <header>
     <div class=eyebrow>Execution P&amp;L · sequential placement · shadow-simulated</div>
@@ -396,15 +463,26 @@ def main():
     ap.add_argument("--commission-override", type=float, default=None,
                     help="what-if: force ONE flat fractional rate on both legs (0.02 = 2%%). "
                          "Omit to use the real per-book model in commission.py.")
+    ap.add_argument("--naked", choices=["worst", "est"], default="worst",
+                    help="un-exitable legged leg: 'worst' = lose the full stake (default, honest); "
+                         "'est' = legacy stake*edge%% (optimistic, for comparison only)")
+    ap.add_argument("--include-legacy", action="store_true",
+                    help="ALSO count pre-dedup (v1) orders. They re-log a standing arb every "
+                         "~3.35s, so their P&L is inflated several-fold. Diagnostic use only.")
     args = ap.parse_args()
     L = args.latency if args.latency in HORIZONS else "1.0"
     override = args.commission_override
 
-    orders = _load()
+    orders, n_legacy = _load(args.include_legacy)
+    if n_legacy and not args.include_legacy:
+        print(f"[exec_report] EXCLUDED {n_legacy} pre-dedup (v1) orders — a standing arb was "
+              f"re-logged every ~3.35s there, inflating P&L several-fold.")
     if not orders:
-        print(f"[exec_report] no shadow orders yet at {ORDERS}")
+        print(f"[exec_report] no usable (v2) shadow orders yet at {ORDERS}")
+        print(f"  Run `python shadow_exec.py --watch --stake 500` during a live match to "
+              f"collect them.")
         return
-    all_s = [summarize(orders, h, override) for h in HORIZONS]
+    all_s = [summarize(orders, h, override, args.naked) for h in HORIZONS]
 
     # per-book/market rates actually in play (for the report header, note, and console)
     used_pairs = ([(o["legs"]["prem"]["book"], comm_model.PREMIUM) for o in orders]
@@ -418,7 +496,7 @@ def main():
                     "pnl", "basis", "prem_book", "prem_side", "prem_line", "prem_odds",
                     "sess_book", "sess_side", "sess_line", "sess_odds", "unwind_odds"])
         for o in orders:
-            ev = evaluate(o, L, override)
+            ev = evaluate(o, L, override, args.naked)
             if not ev:
                 continue
             pl, sl = o["legs"]["prem"], o["legs"]["sess"]
@@ -452,13 +530,17 @@ def main():
           f"{'liquidity measurable' if sL['size_known'] else 'liquidity STILL UNCONFIRMED (net assumes fills not yet proven)'}")
     if sL['sized_n']:
         ms = f"{sL['med_scale']*100:.0f}%" if sL['med_scale'] is not None else "—"
-        print(f"  REALIZABLE-AT-SIZE @ {L}s: NET {sL['net_at_size']:+.1f}  "
-              f"(cashed sized to real caps = +{sL['cash_pnl_at_size']:.1f}; "
-              f"{sL['sized_n']} of {sL['cashed']} cashed sized, {sL['capped_n']} liquidity-capped, "
-              f"median fill {ms}; {sL['unsized_n']} unsized at flat stake)")
+        print(f"  REALIZABLE-AT-SIZE @ {L}s: NET {sL['net_at_size']:+.1f} over the "
+              f"{sL['sized_n']} of {sL['cashed']} cashed arbs with BOTH leg sizes known "
+              f"(sized P&L +{sL['cash_pnl_at_size']:.1f}; {sL['capped_n']} liquidity-capped, "
+              f"median fill {ms})")
+        print(f"    the other {sL['unsized_n']} cashed arbs publish no size on some leg: their "
+              f"+{sL['cash_pnl_unsized']:.1f} is EXCLUDED (no fill provable), not assumed filled")
     else:
-        print(f"  REALIZABLE-AT-SIZE @ {L}s: no cashed arb yet carries both leg sizes — "
-              f"restart shadow_exec (matcher now wired) to begin size capture; net_at_size == flat net.")
+        print(f"  REALIZABLE-AT-SIZE @ {L}s: UNKNOWN — not one cashed arb carries both leg sizes, "
+              f"so none of the +{sL['cash_pnl_unsized']:.1f} cashed P&L can be shown fillable.")
+        print(f"    The flat net above assumes every leg fills in full: an UPPER BOUND, not an "
+              f"expectation.")
 
 
 if __name__ == "__main__":

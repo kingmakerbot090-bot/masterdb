@@ -162,28 +162,41 @@ if (-not (Port-Up 8501)) {
 # "connection refused" because Streamlit had not bound its port yet) used to keep
 # Session-Up true forever, so the feed stayed dead and was never remediated. If the
 # scrapers are not alive, the tab is not doing its job: kill it and reopen.
+#
+# The tab's EXISTENCE is an invariant, not something to infer from feed freshness. Gating the
+# whole block on `-not (Scrapers-Alive)` meant that right after a restart -- when the feed file is
+# still seconds old from the PREVIOUS process -- Scrapers-Alive read true, this block was skipped,
+# and no tab was ever opened. The feed then died ~25s later with nothing left to notice, because
+# the next tick only comes from Task Scheduler (which is not registered). Observed twice on
+# 2026-07-10: 424s and 513s of dead feed after a manual restart, each time with zero keep-alive
+# Chrome processes running. Check for the tab FIRST, independently of freshness.
 $kaProfile = Join-Path $REPO 'state\keepalive_profile'
-if (-not (Scrapers-Alive)) {
-    $ka = KeepAlive-Chrome
-    if ($ka) {
-        Log "keep-alive Chrome exists but scrapers are stale -> killing it to force a fresh session"
-        foreach ($p in $ka) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
-        Start-Sleep -Seconds 2
-    }
+
+function Open-KeepAlive {
     $chrome = Find-Chrome
-    if ($chrome) {
-        Log "no live :8501 scraping session -> opening keep-alive Chrome tab"
-        # The profile path contains a space ("Kanav Chopra"), and CreateProcess splits the
-        # argument string on spaces. Unquoted, Chrome received "--user-data-dir=C:\Users\Kanav"
-        # plus junk, silently fell back to the DEFAULT profile, and handed the URL to the
-        # user's ordinary browser. state\keepalive_profile was therefore never created, and
-        # KeepAlive-Chrome (which matches on that path) never saw the tab it had just opened.
-        # Quote the value so the path survives as one argument.
-        $kaArgs = @('--new-window','--start-minimized',"--user-data-dir=`"$kaProfile`"",'http://localhost:8501')
-        Start-Process -FilePath $chrome -ArgumentList $kaArgs
-    } else {
+    if (-not $chrome) {
         Log "WARN: Chrome not found - scraper session cannot be auto-triggered"
+        return
     }
+    Log "opening keep-alive Chrome tab on :8501"
+    # The profile path contains a space ("Kanav Chopra"), and CreateProcess splits the argument
+    # string on spaces. Unquoted, Chrome received "--user-data-dir=C:\Users\Kanav" plus junk,
+    # silently fell back to the DEFAULT profile, and handed the URL to the user's ordinary
+    # browser. state\keepalive_profile was therefore never created, and KeepAlive-Chrome (which
+    # matches on that path) never saw the tab it had just opened. Quote the value.
+    $kaArgs = @('--new-window','--start-minimized',"--user-data-dir=`"$kaProfile`"",'http://localhost:8501')
+    Start-Process -FilePath $chrome -ArgumentList $kaArgs
+}
+
+$ka = KeepAlive-Chrome
+if (-not $ka) {
+    Log "no keep-alive Chrome at all -> a session is REQUIRED for any scraping"
+    Open-KeepAlive
+} elseif (-not (Scrapers-Alive)) {
+    Log "keep-alive Chrome exists but scrapers are stale -> killing it to force a fresh session"
+    foreach ($p in $ka) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 2
+    Open-KeepAlive
 }
 
 # ---- 3. edge_dashboard :8530 ----------------------------------------------

@@ -43,6 +43,18 @@ if str(_EDGE) not in sys.path:
     sys.path.insert(0, str(_EDGE))
 import commission as comm_model                        # noqa: E402
 
+# Thresholds that decide whether a missing quote is EVIDENCE or IGNORANCE. Imported from the
+# modules that own them so the writer and the reader cannot drift apart; the fallbacks keep this
+# script runnable standalone.
+try:
+    from live_bridge import BOOK_FRESH_S               # noqa: E402  book has stopped extracting
+except Exception:                                      # pragma: no cover
+    BOOK_FRESH_S = 10
+try:
+    from shadow_exec import LEG_GONE_S                 # noqa: E402  leg absent long enough to be real
+except Exception:                                      # pragma: no cover
+    LEG_GONE_S = 1.0
+
 ORDERS = P / "shadow" / "shadow_orders.jsonl"
 HORIZONS = ["0.5", "1.0", "2.0", "3.0"]
 
@@ -140,9 +152,29 @@ def evaluate(o: dict, L: str, override: float | None = None,
             pnl *= (1.0 - comm_prem)
         return {"outcome": "legged", "pnl": round(pnl, 2), "gross": round(pnl, 2),
                 "basis": "measured", "unwind": opp, "edge_L": None}
-    # No opposite quote -> you CANNOT exit. You hold a naked premium leg to settlement, and it
-    # can lose its entire stake. Booking only `stake * detected_edge%` here (the old fallback)
-    # understates the tail by ~20-50x. Report the true worst case.
+    # No opposite quote. Before charging the full stake, ask WHY it is missing — the answer
+    # decides whether this is a proven loss or simply an unobserved price.
+    #
+    #   market really closed  -> naked hold to settlement, the full stake is at risk. Real.
+    #   cell blinked          -> the producer omits cells it failed to scrape, so a quote can
+    #                            vanish for one snapshot on a book that is extracting fine. The
+    #                            exit price existed; we just did not see it.
+    #   book died             -> nothing from that book is being scraped; we know nothing at all.
+    #
+    # Charging the last two -ps converts IGNORANCE into a measured loss, and one such row is
+    # enough to swallow a whole session's cashed P&L. They are excluded from net (pnl None) and
+    # surfaced separately so the blind spot stays visible instead of masquerading as a result.
+    gone = legs.get("prem_gone_s")
+    b_age = legs.get("prem_book_age")
+    if gone is None:                                   # pre-LEG_GONE_S order: no presence data
+        return {"outcome": "legged", "pnl": None, "gross": None, "basis": "unmeasured-legacy",
+                "unwind": None, "edge_L": None}
+    if b_age is not None and b_age >= BOOK_FRESH_S:
+        return {"outcome": "legged", "pnl": None, "gross": None, "basis": "unmeasured-dead-book",
+                "unwind": None, "edge_L": None}
+    if gone < LEG_GONE_S:
+        return {"outcome": "legged", "pnl": None, "gross": None, "basis": "unmeasured-blink",
+                "unwind": None, "edge_L": None}
     if naked == "worst":
         pnl = -ps
         basis = "naked-worst"
@@ -183,11 +215,18 @@ def summarize(orders, L, override=None, naked="worst"):
             rows.append((o, ev))
     n = len(rows)
     cashed = [r for r in rows if r[1]["outcome"] == "cashed"]
-    legged = [r for r in rows if r[1]["outcome"] == "legged"]
+    all_legged = [r for r in rows if r[1]["outcome"] == "legged"]
+    # A legged row with pnl None is one whose exit price was never observed (blink / dead book /
+    # legacy). It is a hole in the data, not a loss. Keep it out of every total and count it.
+    legged = [r for r in all_legged if r[1]["pnl"] is not None]
+    unmeasured = [r for r in all_legged if r[1]["pnl"] is None]
     cash_pnl = sum(r[1]["pnl"] for r in cashed)
     legg_pnl = sum(r[1]["pnl"] for r in legged)
     legg_loss = sum(r[1]["pnl"] for r in legged if r[1]["pnl"] < 0)
     est = sum(1 for r in legged if r[1]["basis"] == "est")
+    # worst case if EVERY unmeasured leg turns out to be a genuine naked hold: the bound the net
+    # would collapse to. Printed alongside the net so the exposure is never invisible.
+    unmeasured_worst = -sum(r[0]["stake"]["prem"] for r in unmeasured)
     stake_at_risk = sum(r[0]["stake"]["prem"] for r in rows)
     # REALIZABLE split: high-edge (>=8%) cashed arbs are liquidity-suspect (momentary premium-book
     # lags whose premium leg publishes no fillable size), so they are likely NOT executable at size.
@@ -235,6 +274,8 @@ def summarize(orders, L, override=None, naked="worst"):
     med_scale = round(sorted(scales)[len(scales) // 2], 3) if scales else None
     capped_n = sum(1 for s in scales if s < 0.999)      # arbs where liquidity actually binds
     return {"L": L, "n": n, "cashed": len(cashed), "legged": len(legged),
+            "unmeasured_n": len(unmeasured),
+            "unmeasured_worst": round(unmeasured_worst, 2),
             "size_known": size_known,
             "cash_rate": round(len(cashed) / n * 100, 1) if n else None,
             "cash_pnl": round(cash_pnl, 2), "legg_pnl": round(legg_pnl, 2),
@@ -298,9 +339,14 @@ def build_html(orders, L, all_s, comm_desc, override=None):
     det = ""
     for o, ev in sorted(s["rows"], key=lambda r: r[0]["t0"]):
         oc = ev["outcome"]
-        pcls = "pos" if ev["pnl"] >= 0 else "neg"
+        # pnl None = exit price never observed. Render it as "?" rather than a number: an
+        # unmeasured row must not read as a break-even one.
+        _p = ev["pnl"]
+        pcls = "unk" if _p is None else ("pos" if _p >= 0 else "neg")
+        pnl_txt = "?" if _p is None else f"{_p:+.1f}"
         pl, sl = o["legs"]["prem"], o["legs"]["sess"]
-        unwind = f"@ {ev['unwind']:.2f}" if ev["unwind"] else ("est" if oc == "legged" else "")
+        unwind = (f"@ {ev['unwind']:.2f}" if ev["unwind"]
+                  else (ev["basis"] if oc == "legged" else ""))
         det += f"""<tr>
           <td class=num>{hh(o['t0'])}</td>
           <td class=mtag>{e(o['match'].split(' v ')[0][:3]).upper()}</td>
@@ -310,7 +356,7 @@ def build_html(orders, L, all_s, comm_desc, override=None):
           <td class=leg>{e(pl['book'])} {e(pl['side'])} {pl['line']:g}@{pl['odds']:.2f}</td>
           <td class=leg>{e(sl['book'])} {e(sl['side'])} {sl['line']:g}@{sl['odds']:.2f}</td>
           <td class=num>{e(unwind)}</td>
-          <td class="num {pcls}">{ev['pnl']:+.1f}</td>
+          <td class="num {pcls}">{pnl_txt}</td>
         </tr>"""
 
     fcls = "pos" if s["net_fillable"] >= 0 else "neg"
@@ -434,7 +480,7 @@ h1{font-family:Georgia,serif;font-size:2.3rem;margin:.3em 0 .1em;letter-spacing:
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:30px}
 .kpi{background:var(--cd);padding:16px 14px}.kpi.hl{background:var(--hl)}
 .k-n{font-size:1.55rem;font-weight:650;letter-spacing:-.02em}.k-l{font-size:.72rem;color:var(--sf);margin-top:3px}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.unk{color:#8b949e;font-style:italic}
 section{margin-bottom:34px}h2{font-family:Georgia,serif;font-size:1.25rem;display:flex;gap:10px;align-items:baseline;margin:0 0 12px}
 .count{font-size:.72rem;font-weight:600;color:var(--sf);font-family:ui-monospace,monospace}
 .note{background:var(--cd);border:1px solid var(--ln);border-left:3px solid var(--pos);border-radius:8px;padding:18px 22px}
@@ -515,14 +561,19 @@ def main():
             f"{c['book']}/{c['market_type']} {c['pct']:.1f}%" for c in comm_desc)
     print(f"[exec_report] {len(orders)} shadow orders  ->  exec_report.html + exec_orders.csv")
     print(f"  {comm_line}")
-    print(f"  {'lat':>4} {'placed':>7} {'cashed':>7} {'legged':>7} {'cash%':>6} "
+    print(f"  {'lat':>4} {'placed':>7} {'cashed':>7} {'legged':>7} {'unmeas':>7} {'cash%':>6} "
           f"{'cashPnL':>8} {'legPnL':>8} {'net':>7}")
     for x in all_s:
-        print(f"  {x['L']:>4} {x['n']:>7} {x['cashed']:>7} {x['legged']:>7} "
+        print(f"  {x['L']:>4} {x['n']:>7} {x['cashed']:>7} {x['legged']:>7} {x['unmeasured_n']:>7} "
               f"{str(x['cash_rate'])+'%':>6} {x['cash_pnl']:>+8.1f} {x['legg_pnl']:>+8.1f} {x['net']:>+7.1f}")
     sL = next(x for x in all_s if x["L"] == L)
     print(f"  @ {L}s: NET {sL['net']:+.1f}  (cashed {sL['cashed']} = +{sL['cash_pnl']:.1f}, "
           f"legged {sL['legged']} = {sL['legg_pnl']:+.1f}, of which {sL['est_legged']} estimated)")
+    if sL["unmeasured_n"]:
+        print(f"  UNMEASURED @ {L}s: {sL['unmeasured_n']} legged row(s) had NO observable exit price "
+              f"(cell blinked / book dead / legacy order) — EXCLUDED from net, not charged.")
+        print(f"    if every one is a genuine naked hold, they would cost {sL['unmeasured_worst']:+.1f} "
+              f"-> worst-case net {sL['net'] + sL['unmeasured_worst']:+.1f}. That gap is the blind spot.")
     print(f"  REALIZABLE @ {L}s: {sL['hi_edge_n']} high-edge(>=8%, liquidity-suspect) = "
           f"+{sL['hi_edge_pnl']:.1f}  ->  NET EXCLUDING them = {sL['net_fillable']:+.1f}  "
           f"{'(still positive)' if sL['net_fillable']>=0 else '(NEGATIVE — profit is a liquidity mirage)'}")

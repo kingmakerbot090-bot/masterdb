@@ -20,8 +20,13 @@ $SYS_PY = "C:\Python314\python.exe"
 $STAKE  = 500                                     # total capital the shadow would deploy per arb
 
 function Proc-Running([string]$needle) {
+    # Must be a PYTHON process whose command line mentions the script -- the same fix stack.ps1
+    # already carries. The old predicate matched ANY process containing the needle, including the
+    # powershell process running this very query and any editor with the file open. It reported a
+    # DEAD shadow_exec as alive, so this script silently declined to start one and the match was
+    # collected with no executor running at all.
     return [bool](Get-CimInstance Win32_Process |
-        Where-Object { $_.CommandLine -like "*$needle*" })
+        Where-Object { $_.Name -match 'python' -and $_.CommandLine -like "*$needle*" })
 }
 
 # ---- 1. bring the stack up (idempotent; starts only what is down) ----

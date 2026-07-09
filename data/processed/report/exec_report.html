@@ -1,0 +1,2817 @@
+<title>Arbitrage Execution Report</title>
+<style>
+:root{--pg:#f6f7f8;--cd:#fff;--ink:#161a1d;--sf:#5b6569;--ft:#8a9296;--ln:#e2e6e9;--pos:#0e7a4c;--neg:#b1362a;--hl:#eef4f1}
+@media(prefers-color-scheme:dark){:root{--pg:#0d0f11;--cd:#161a1d;--ink:#e8ecee;--sf:#9aa2a6;--ft:#6b7377;--ln:#252b2f;--pos:#45c98d;--neg:#e0745c;--hl:#13201a}}
+:root[data-theme=light]{--pg:#f6f7f8;--cd:#fff;--ink:#161a1d;--sf:#5b6569;--ft:#8a9296;--ln:#e2e6e9;--pos:#0e7a4c;--neg:#b1362a;--hl:#eef4f1}
+:root[data-theme=dark]{--pg:#0d0f11;--cd:#161a1d;--ink:#e8ecee;--sf:#9aa2a6;--ft:#6b7377;--ln:#252b2f;--pos:#45c98d;--neg:#e0745c;--hl:#13201a}
+*{box-sizing:border-box}body{margin:0;background:var(--pg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 72px}
+header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:28px}
+.eyebrow{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--pos);font-weight:600}
+h1{font-family:Georgia,serif;font-size:2.3rem;margin:.3em 0 .1em;letter-spacing:-.01em}
+.sub{font-family:Georgia,serif;color:var(--sf);font-size:1.1rem;margin:.1em 0}
+.meta{font-size:.8rem;color:var(--ft)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:10px;overflow:hidden;margin-bottom:30px}
+.kpi{background:var(--cd);padding:16px 14px}.kpi.hl{background:var(--hl)}
+.k-n{font-size:1.55rem;font-weight:650;letter-spacing:-.02em}.k-l{font-size:.72rem;color:var(--sf);margin-top:3px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+section{margin-bottom:34px}h2{font-family:Georgia,serif;font-size:1.25rem;display:flex;gap:10px;align-items:baseline;margin:0 0 12px}
+.count{font-size:.72rem;font-weight:600;color:var(--sf);font-family:ui-monospace,monospace}
+.note{background:var(--cd);border:1px solid var(--ln);border-left:3px solid var(--pos);border-radius:8px;padding:18px 22px}
+.note p{font-size:.88rem;color:var(--sf);margin:.4em 0;max-width:82ch}.note b{color:var(--ink)}
+.commnote{font-size:.8rem;color:var(--sf);margin:.7em 0 0;max-width:84ch}.commnote b{color:var(--ink)}
+.commnote code{font-family:ui-monospace,monospace;background:var(--cd);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.src{color:var(--ft);font-size:.78rem;white-space:normal}
+.note code{font-family:ui-monospace,monospace;background:var(--pg);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:10px;background:var(--cd)}.scroll.tall{max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead th{position:sticky;top:0;background:var(--cd);text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ft);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}tbody tr:hover{background:var(--hl)}
+tr.hl{background:var(--hl)}.dense td{padding:6px 12px}
+.mkt{font-weight:500}.leg{color:var(--sf);font-size:.8rem}.mtag{font-family:ui-monospace,monospace;font-size:.7rem;color:var(--ft)}
+.pill{font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:5px}
+.pill-cashed{background:var(--pos);color:#fff}.pill-legged{background:var(--neg);color:#fff}
+footer{border-top:1px solid var(--ln);padding-top:18px}footer p{font-size:.79rem;color:var(--sf);max-width:84ch}footer b{color:var(--ink)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:1.8rem}}
+</style>
+<div class=wrap>
+  <header>
+    <div class=eyebrow>Execution P&amp;L · sequential placement · shadow-simulated</div>
+    <h1>Arbitrage Execution Report</h1>
+    <p class=sub>Zimbabwe v Bangladesh</p>
+    <p class=meta>Modelled at execution latency <b>1.0s</b> · per-book commission (SkyExch(Prem)/premium 0.0% · Peach/session 0.0% · SkyExch/session 0.0% · TomExch/session 0.0% · LuckyExch/session 0.0%) · stake 500 per arb · generated 09 Jul 2026, 19:24</p>
+  </header>
+
+  <section class=kpis>
+    <div class=kpi><div class=k-n>270</div><div class=k-l>arbs placed (attempted)</div></div>
+    <div class=kpi><div class="k-n pos">239</div><div class=k-l>cashed (both legs) · 88.5%</div></div>
+    <div class=kpi><div class="k-n neg">31</div><div class=k-l>legged (2nd leg lost)</div></div>
+    <div class=kpi><div class="k-n pos">+3291</div><div class=k-l>profit from cashed</div></div>
+    <div class=kpi><div class="k-n neg">-106</div><div class=k-l>legging losses</div></div>
+    <div class="kpi hl"><div class="k-n pos">+3185</div><div class=k-l>NET realised P&amp;L</div></div>
+  </section>
+
+  <section class=note style="border-left-color:var(--neg)">
+    <h2>Realizable reality check</h2>
+    <p>Of the 239 cashed arbs, <b>14</b> are high-edge (&ge;8%) — momentary
+    premium-book lags whose premium leg publishes <b>no fillable size</b>, so they are likely NOT
+    executable at stake. They alone contribute <b class=pos>+919</b>. Strip them out and
+    the net on realistically-fillable arbs is <b class=pos>+2266</b> — still positive after removing the unfillable spikes.</p>
+    <p><b>Realizable at size:</b> re-pricing each cashed arb to the liquidity its legs actually publish (SkyExch fancy / TomExch dabba caps from the live size feed), the net becomes <b class=pos>+3185</b> (cashed sized to caps = +3291). 3 of 239 cashed arbs could be sized, of which <b>0</b> were liquidity-capped (median fill 100%); the remaining 236 publish no size on some leg and stay at flat stake.</p>
+  </section>
+
+  <section class=note>
+    <h2>How this is modelled</h2>
+    <p>We place the <b>premium (decimal) leg first</b> — it is the fleeting, mispriced side — then the
+    session leg. At <b>1.0s</b> (the modelled detect&#8594;placed latency) the arb either still holds
+    (<b>cashed</b> — both legs secured, lock profit realised) or has collapsed (<b>legged</b> — the
+    premium leg is filled but the session leg is aborted and the premium leg is <b>unwound</b> at its
+    then-current price). Legging P&amp;L is the green-up on the held leg,
+    <code>stake&nbsp;&times;&nbsp;(placed&minus;now)/now</code> — a small <i>gain</i> if the rich leg
+    reverted in our favour, a <b>loss</b> if it drifted against us. Rows marked <b>est</b> had no live
+    unwind price (quote pulled or captured before per-leg logging) and book a conservative modelled loss.
+    <b>16 of 31 legged rows are estimated</b> — they firm up as new shadow data lands.
+    Capital fielded on the first leg across all attempts: 68673.</p>
+  </section>
+
+  <section>
+    <h2>Commission applied <span class=count>per book &amp; market type</span></h2>
+    <div class=scroll><table>
+      <thead><tr><th>Book</th><th>Market</th><th>Rate</th><th>Source / basis</th></tr></thead>
+      <tbody><tr><td>SkyExch(Prem)</td><td>premium</td><td class=num>0.00%</td><td class=src>user-confirmed (account owner, 2026-07-09): these exchanges charge NO separate winnings commission — the book margin is already priced into the quoted odds. Net = the arb edge as quoted. (The earlier 2-5% web estimate was the Betfair model, which does NOT apply here.)</td></tr><tr><td>Peach</td><td>session</td><td class=num>0.00%</td><td class=src>user-confirmed (account owner, 2026-07-09): NO separate commission on session/fancy either — margin is in the rate. Net = the arb edge as quoted.</td></tr><tr><td>SkyExch</td><td>session</td><td class=num>0.00%</td><td class=src>user-confirmed (account owner, 2026-07-09): NO separate commission on session/fancy either — margin is in the rate. Net = the arb edge as quoted.</td></tr><tr><td>TomExch</td><td>session</td><td class=num>0.00%</td><td class=src>user-confirmed (account owner, 2026-07-09): NO separate commission on session/fancy either — margin is in the rate. Net = the arb edge as quoted.</td></tr><tr><td>LuckyExch</td><td>session</td><td class=num>0.00%</td><td class=src>user-confirmed (account owner, 2026-07-09): NO separate commission on session/fancy either — margin is in the rate. Net = the arb edge as quoted.</td></tr></tbody>
+    </table></div>
+    <p class=commnote>Each winning leg is charged its own book's rate on that leg's profit; the
+    guaranteed cashed P&amp;L is the worse of the two win-outcomes after commission. The repo held
+    <b>no authoritative per-book rates</b> — premium/decimal legs are modelled at 0% and
+    session/fancy legs at the project-convention 2%; edit <code>apps/edge_dashboard/commission.py</code>
+    when real terms are known.</p>
+  </section>
+
+  <section>
+    <h2>Latency sensitivity <span class=count>how speed changes the result</span></h2>
+    <div class=scroll><table>
+      <thead><tr><th>Latency</th><th>Placed</th><th>Cashed</th><th>Legged</th><th>Cash rate</th>
+        <th>Cash P&amp;L</th><th>Legging P&amp;L</th><th>Net</th></tr></thead>
+      <tbody><tr><td class=num>0.5s</td><td class=num>270</td><td class=num>252</td><td class=num>18</td><td class=num>93.3%</td><td class='num pos'>+3555</td><td class='num neg'>-72</td><td class='num pos'>+3482</td></tr><tr class=hl><td class=num>1.0s</td><td class=num>270</td><td class=num>239</td><td class=num>31</td><td class=num>88.5%</td><td class='num pos'>+3291</td><td class='num neg'>-106</td><td class='num pos'>+3185</td></tr><tr><td class=num>2.0s</td><td class=num>270</td><td class=num>210</td><td class=num>60</td><td class=num>77.8%</td><td class='num pos'>+2914</td><td class='num neg'>-197</td><td class='num pos'>+2718</td></tr><tr><td class=num>3.0s</td><td class=num>270</td><td class=num>177</td><td class=num>93</td><td class=num>65.6%</td><td class='num pos'>+2535</td><td class='num neg'>-279</td><td class='num pos'>+2256</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Every attempt <span class=count>270</span></h2>
+    <div class="scroll tall"><table class=dense>
+      <thead><tr><th>Time</th><th>Match</th><th>Market</th><th>Det. edge</th><th>Outcome</th>
+        <th>Premium leg (1st)</th><th>Session leg (2nd)</th><th>Unwind</th><th>P&amp;L</th></tr></thead>
+      <tbody><tr>
+          <td class=num>15:39:11</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 96.5 run</td>
+          <td class=num>+3.84%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 96.5@2.06</td>
+          <td class=leg>Peach no 97@2.10</td>
+          <td class=num>est</td>
+          <td class="num neg">-9.7</td>
+        </tr><tr>
+          <td class=num>15:43:33</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 94.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 94.5@2.08</td>
+          <td class=leg>SkyExch no 99@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>15:43:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 94.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 94.5@2.08</td>
+          <td class=leg>SkyExch no 99@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>15:43:40</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 94.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 94.5@2.08</td>
+          <td class=leg>SkyExch no 99@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>15:43:43</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 94.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 94.5@2.08</td>
+          <td class=leg>SkyExch no 99@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>15:43:46</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>curran 94.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 94.5@2.08</td>
+          <td class=leg>SkyExch no 99@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>15:46:58</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>Peach no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>15:47:01</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>Peach no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>15:47:04</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>Peach no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>15:47:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>Peach no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-0.8</td>
+        </tr><tr>
+          <td class=num>15:48:04</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>15:48:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>15:48:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>38 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.87</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:27:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.58%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.89</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+2.9</td>
+        </tr><tr>
+          <td class=num>16:27:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.58%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.89</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+2.9</td>
+        </tr><tr>
+          <td class=num>16:28:09</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>16:28:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>47 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@1.87</td>
+          <td class=leg>TomExch no 7@2.15</td>
+          <td class=num>@ 1.87</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:27:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 21.5 run</td>
+          <td class=num>+0.78%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 21.5@1.86</td>
+          <td class=leg>TomExch no 22@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+3.9</td>
+        </tr><tr>
+          <td class=num>17:27:55</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 21.5 run</td>
+          <td class=num>+0.78%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 21.5@1.86</td>
+          <td class=leg>TomExch no 22@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+3.9</td>
+        </tr><tr>
+          <td class=num>17:27:58</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 21.5 run</td>
+          <td class=num>+0.78%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 21.5@1.86</td>
+          <td class=leg>TomExch no 22@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+3.9</td>
+        </tr><tr>
+          <td class=num>17:28:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 21.5 run</td>
+          <td class=num>+0.78%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 21.5@1.86</td>
+          <td class=leg>TomExch no 22@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+3.9</td>
+        </tr><tr>
+          <td class=num>17:28:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>TomExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:28:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>TomExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:28:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>TomExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:28:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>SkyExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:28:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>TomExch no 2@2.00</td>
+          <td class=num>@ 2.88</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:28:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>SkyExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:28:26</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>1 over</td>
+          <td class=num>+15.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 0.5@2.88</td>
+          <td class=leg>SkyExch no 2@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+90.2</td>
+        </tr><tr>
+          <td class=num>17:31:39</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+2.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@1.96</td>
+          <td class=leg>TomExch no 3@2.15</td>
+          <td class=num></td>
+          <td class="num neg">-2.8</td>
+        </tr><tr>
+          <td class=num>17:31:43</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+2.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@1.96</td>
+          <td class=leg>SkyExch no 3@2.15</td>
+          <td class=num></td>
+          <td class="num neg">-2.8</td>
+        </tr><tr>
+          <td class=num>17:32:24</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+2.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@1.96</td>
+          <td class=leg>SkyExch no 3@2.15</td>
+          <td class=num></td>
+          <td class="num neg">-1.4</td>
+        </tr><tr>
+          <td class=num>17:32:51</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+2.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.95</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+11.3</td>
+        </tr><tr>
+          <td class=num>17:33:45</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+2.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.95</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+11.3</td>
+        </tr><tr>
+          <td class=num>17:33:48</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+2.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.95</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num neg">-6.3</td>
+        </tr><tr>
+          <td class=num>17:33:51</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+2.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.95</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num neg">-6.3</td>
+        </tr><tr>
+          <td class=num>17:34:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:34:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:34:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:34:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:34:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+11.2</td>
+        </tr><tr>
+          <td class=num>17:35:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:35:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+11.2</td>
+        </tr><tr>
+          <td class=num>17:35:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>17:35:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+11.2</td>
+        </tr><tr>
+          <td class=num>17:35:31</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+2.98%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@1.98</td>
+          <td class=leg>SkyExch no 3@2.15</td>
+          <td class=num>@ 1.98</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:35:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+8.25%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.16</td>
+          <td class=leg>SkyExch no 31@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+45.0</td>
+        </tr><tr>
+          <td class=num>17:35:39</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+8.25%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.16</td>
+          <td class=leg>SkyExch no 31@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+45.0</td>
+        </tr><tr>
+          <td class=num>17:35:42</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+8.25%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.16</td>
+          <td class=leg>SkyExch no 31@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+45.0</td>
+        </tr><tr>
+          <td class=num>17:35:45</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+8.25%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.16</td>
+          <td class=leg>SkyExch no 31@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+45.0</td>
+        </tr><tr>
+          <td class=num>17:35:49</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+8.25%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.16</td>
+          <td class=leg>SkyExch no 31@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+45.0</td>
+        </tr><tr>
+          <td class=num>17:36:21</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 31.5 run</td>
+          <td class=num>+7.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.12</td>
+          <td class=leg>LuckyExch no 32@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+39.8</td>
+        </tr><tr>
+          <td class=num>17:36:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:36:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 31.5 run</td>
+          <td class=num>+7.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.12</td>
+          <td class=leg>LuckyExch no 32@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+39.8</td>
+        </tr><tr>
+          <td class=num>17:36:26</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:36:28</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 31.5 run</td>
+          <td class=num>+7.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.12</td>
+          <td class=leg>LuckyExch no 32@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+39.8</td>
+        </tr><tr>
+          <td class=num>17:36:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:36:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 31.5 run</td>
+          <td class=num>+7.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.12</td>
+          <td class=leg>LuckyExch no 32@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+39.8</td>
+        </tr><tr>
+          <td class=num>17:36:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:36:34</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num>@ 1.90</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:36:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 31.5 run</td>
+          <td class=num>+7.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.12</td>
+          <td class=leg>LuckyExch no 32@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+39.8</td>
+        </tr><tr>
+          <td class=num>17:36:36</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-2.3</td>
+        </tr><tr>
+          <td class=num>17:36:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 29.5 run</td>
+          <td class=num>+5.65%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.14</td>
+          <td class=leg>SkyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+29.9</td>
+        </tr><tr>
+          <td class=num>17:39:21</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>3 over</td>
+          <td class=num>+0.31%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.81</td>
+          <td class=leg>SkyExch no 5@2.25</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>17:41:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 31.5 run</td>
+          <td class=num>+6.08%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.16</td>
+          <td class=leg>SkyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+32.4</td>
+        </tr><tr>
+          <td class=num>17:41:07</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 31.5 run</td>
+          <td class=num>+6.08%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.16</td>
+          <td class=leg>SkyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+32.4</td>
+        </tr><tr>
+          <td class=num>17:41:10</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 31.5 run</td>
+          <td class=num>+6.08%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.16</td>
+          <td class=leg>SkyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+32.4</td>
+        </tr><tr>
+          <td class=num>17:41:14</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 31.5 run</td>
+          <td class=num>+6.08%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.16</td>
+          <td class=leg>SkyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+32.4</td>
+        </tr><tr>
+          <td class=num>17:41:17</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 31.5 run</td>
+          <td class=num>+6.08%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.16</td>
+          <td class=leg>SkyExch no 32@2.10</td>
+          <td class=num>@ 2.16</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:42:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>sarkar 32.5 run</td>
+          <td class=num>+7.82%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 32.5@2.14</td>
+          <td class=leg>LuckyExch no 34@2.20</td>
+          <td class=num>est</td>
+          <td class="num neg">-19.8</td>
+        </tr><tr>
+          <td class=num>17:42:24</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 35.5 run</td>
+          <td class=num>+6.00%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 35.5@2.06</td>
+          <td class=leg>LuckyExch no 36@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+31.9</td>
+        </tr><tr>
+          <td class=num>17:42:27</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 35.5 run</td>
+          <td class=num>+6.00%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 35.5@2.06</td>
+          <td class=leg>LuckyExch no 36@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+31.9</td>
+        </tr><tr>
+          <td class=num>17:42:30</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 35.5 run</td>
+          <td class=num>+6.00%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 35.5@2.06</td>
+          <td class=leg>LuckyExch no 36@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+31.9</td>
+        </tr><tr>
+          <td class=num>17:42:34</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 35.5 run</td>
+          <td class=num>+6.00%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 35.5@2.06</td>
+          <td class=leg>LuckyExch no 36@2.20</td>
+          <td class=num>est</td>
+          <td class="num neg">-15.5</td>
+        </tr><tr>
+          <td class=num>17:42:45</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+3.98%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@2.02</td>
+          <td class=leg>TomExch no 3@2.15</td>
+          <td class=num>@ 2.02</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:42:49</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>soumya sarkar run fours 2.5</td>
+          <td class=num>+3.98%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@2.02</td>
+          <td class=leg>SkyExch no 3@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-10.3</td>
+        </tr><tr>
+          <td class=num>17:47:11</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 3.5</td>
+          <td class=num>+1.92%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.08</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num>@ 2.08</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>17:48:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 3.5</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.10</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>17:48:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:48:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:49:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:49:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:49:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:49:10</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>17:49:13</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>6 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>18:03:20</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:26</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:27</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:30</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:33</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:33</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:36</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 68@2.00</td>
+          <td class=num>@ 2.10</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:03:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>TomExch no 69@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:03:39</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 67.5@2.10</td>
+          <td class=leg>SkyExch no 69@2.00</td>
+          <td class=num>est</td>
+          <td class="num neg">-5.8</td>
+        </tr><tr>
+          <td class=num>18:04:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 34.5 run</td>
+          <td class=num>+5.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 34.5@2.12</td>
+          <td class=leg>LuckyExch no 36@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+27.5</td>
+        </tr><tr>
+          <td class=num>18:04:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 34.5 run</td>
+          <td class=num>+5.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 34.5@2.12</td>
+          <td class=leg>LuckyExch no 36@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+27.5</td>
+        </tr><tr>
+          <td class=num>18:04:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 34.5 run</td>
+          <td class=num>+5.21%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 34.5@2.12</td>
+          <td class=leg>LuckyExch no 36@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+27.5</td>
+        </tr><tr>
+          <td class=num>18:05:14</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>10 over bangladesh</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@1.92</td>
+          <td class=leg>SkyExch no 47@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:05:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>10 over bangladesh</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@1.92</td>
+          <td class=leg>SkyExch no 47@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:05:21</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>10 over bangladesh</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@1.92</td>
+          <td class=leg>SkyExch no 47@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:05:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 42.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.08</td>
+          <td class=leg>TomExch no 43@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:05:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+1.92%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 70.5@2.08</td>
+          <td class=leg>SkyExch yes 70@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+9.8</td>
+        </tr><tr>
+          <td class=num>18:05:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 42.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.08</td>
+          <td class=leg>TomExch no 43@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:05:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+1.92%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 70.5@2.08</td>
+          <td class=leg>SkyExch yes 70@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+9.8</td>
+        </tr><tr>
+          <td class=num>18:05:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 42.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.08</td>
+          <td class=leg>TomExch no 43@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:05:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>15 over bangladesh</td>
+          <td class=num>+1.92%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 70.5@2.08</td>
+          <td class=leg>SkyExch yes 70@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+9.8</td>
+        </tr><tr>
+          <td class=num>18:05:59</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:05:59</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:06:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:06:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:06:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num>@ 2.02</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:06:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num>@ 2.02</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:07:26</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>LuckyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num neg">-42.0</td>
+        </tr><tr>
+          <td class=num>18:07:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>LuckyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num neg">-42.0</td>
+        </tr><tr>
+          <td class=num>18:07:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>LuckyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num neg">-42.0</td>
+        </tr><tr>
+          <td class=num>18:07:36</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>LuckyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num neg">-42.0</td>
+        </tr><tr>
+          <td class=num>18:07:40</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.02</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num neg">-42.0</td>
+        </tr><tr>
+          <td class=num>18:08:16</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 43.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 43.5@2.10</td>
+          <td class=leg>TomExch no 44@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:08:20</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 43.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 43.5@2.10</td>
+          <td class=leg>TomExch no 44@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:08:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 43.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 43.5@2.10</td>
+          <td class=leg>TomExch no 44@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:08:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:08:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:08:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:08:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:08:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>SkyExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:08:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>najmul hossain shanto run fours 3.5</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@2.04</td>
+          <td class=leg>TomExch no 4@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:13:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+3.36%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.04</td>
+          <td class=leg>LuckyExch no 30@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+17.4</td>
+        </tr><tr>
+          <td class=num>18:13:21</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+3.36%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.04</td>
+          <td class=leg>LuckyExch no 30@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+17.4</td>
+        </tr><tr>
+          <td class=num>18:13:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+3.36%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.04</td>
+          <td class=leg>LuckyExch no 30@2.10</td>
+          <td class=num>est</td>
+          <td class="num neg">-8.5</td>
+        </tr><tr>
+          <td class=num>18:13:40</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.02</td>
+          <td class=leg>LuckyExch no 30@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>18:13:43</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.02</td>
+          <td class=leg>LuckyExch no 30@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>18:13:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>SkyExch no 4@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:14:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>SkyExch no 4@2.15</td>
+          <td class=num>@ 1.87</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:14:01</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>TomExch no 4@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:14:05</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>TomExch no 4@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:14:16</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.02</td>
+          <td class=leg>LuckyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>18:14:20</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.02</td>
+          <td class=leg>LuckyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>18:14:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.02</td>
+          <td class=leg>LuckyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>18:15:16</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>SkyExch no 4@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:15:20</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>11 over</td>
+          <td class=num>+0.01%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 3.5@1.87</td>
+          <td class=leg>SkyExch no 4@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:21:49</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:21:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:21:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:21:59</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:22:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:22:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 50.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 50.5@2.08</td>
+          <td class=leg>TomExch no 51@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:25:23</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>18:25:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>18:25:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-4.4</td>
+        </tr><tr>
+          <td class=num>18:27:24</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:27:27</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:27:31</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:27:34</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:27:37</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>14 over</td>
+          <td class=num>+0.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.88</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+1.5</td>
+        </tr><tr>
+          <td class=num>18:27:39</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.00</td>
+          <td class=leg>LuckyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:27:42</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 29.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 29.5@2.00</td>
+          <td class=leg>LuckyExch no 31@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:28:45</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 59.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 59.5@2.10</td>
+          <td class=leg>LuckyExch no 60@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:28:48</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 59.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 59.5@2.10</td>
+          <td class=leg>LuckyExch no 60@2.10</td>
+          <td class=num>est</td>
+          <td class="num neg">-11.9</td>
+        </tr><tr>
+          <td class=num>18:32:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>LuckyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:32:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>SkyExch no 32@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:32:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>LuckyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:32:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>SkyExch no 32@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:32:42</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+4.76%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>LuckyExch no 32@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+25.0</td>
+        </tr><tr>
+          <td class=num>18:32:42</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 30.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 30.5@2.10</td>
+          <td class=leg>SkyExch no 32@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:36:40</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 65.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 65.5@2.08</td>
+          <td class=leg>LuckyExch no 66@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:36:43</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 65.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 65.5@2.08</td>
+          <td class=leg>LuckyExch no 66@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:36:47</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 65.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 65.5@2.08</td>
+          <td class=leg>LuckyExch no 66@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:36:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 65.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 65.5@2.08</td>
+          <td class=leg>LuckyExch no 66@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>18:38:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 32.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 32.5@2.10</td>
+          <td class=leg>TomExch no 33@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:38:10</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 32.5 run</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 32.5@2.10</td>
+          <td class=leg>TomExch no 33@2.00</td>
+          <td class=num>@ 2.10</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:39:01</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>18:39:04</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>18:39:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>18:42:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:42:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:42:55</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:42:55</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:42:58</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:42:59</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:43:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 31.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.04</td>
+          <td class=leg>SkyExch no 33@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:43:11</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 31.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 31.5@2.04</td>
+          <td class=leg>SkyExch no 33@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>18:44:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 6.5</td>
+          <td class=num>+9.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@2.32</td>
+          <td class=leg>LuckyExch no 8@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+51.1</td>
+        </tr><tr>
+          <td class=num>18:44:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>towhid hridoy run fours 2.5</td>
+          <td class=num>+5.53%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@2.04</td>
+          <td class=leg>LuckyExch no 3@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+29.2</td>
+        </tr><tr>
+          <td class=num>18:44:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 6.5</td>
+          <td class=num>+9.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@2.32</td>
+          <td class=leg>LuckyExch no 8@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+51.1</td>
+        </tr><tr>
+          <td class=num>18:44:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>towhid hridoy run fours 2.5</td>
+          <td class=num>+5.53%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@2.04</td>
+          <td class=leg>LuckyExch no 3@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+29.2</td>
+        </tr><tr>
+          <td class=num>18:44:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 6.5</td>
+          <td class=num>+9.28%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 6.5@2.32</td>
+          <td class=leg>LuckyExch no 8@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+51.1</td>
+        </tr><tr>
+          <td class=num>18:44:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>towhid hridoy run fours 2.5</td>
+          <td class=num>+5.53%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 2.5@2.04</td>
+          <td class=leg>LuckyExch no 3@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+29.2</td>
+        </tr><tr>
+          <td class=num>18:44:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:36</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>18:44:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>17 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-3.7</td>
+        </tr><tr>
+          <td class=num>18:45:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+3.27%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 89.5@2.14</td>
+          <td class=leg>LuckyExch yes 89@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+16.9</td>
+        </tr><tr>
+          <td class=num>18:46:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+3.27%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 89.5@2.14</td>
+          <td class=leg>LuckyExch yes 89@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+16.9</td>
+        </tr><tr>
+          <td class=num>18:46:04</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+3.27%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 89.5@2.14</td>
+          <td class=leg>LuckyExch yes 89@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+16.9</td>
+        </tr><tr>
+          <td class=num>18:46:07</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+3.27%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 89.5@2.14</td>
+          <td class=leg>LuckyExch yes 89@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+16.9</td>
+        </tr><tr>
+          <td class=num>18:46:10</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+3.27%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 89.5@2.14</td>
+          <td class=leg>LuckyExch yes 89@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+16.9</td>
+        </tr><tr>
+          <td class=num>18:47:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 90.5@2.10</td>
+          <td class=leg>SkyExch yes 90@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:47:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 90.5@2.10</td>
+          <td class=leg>SkyExch yes 90@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:47:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 90.5@2.10</td>
+          <td class=leg>SkyExch yes 90@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:47:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+2.38%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) under 90.5@2.10</td>
+          <td class=leg>SkyExch yes 90@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+12.2</td>
+        </tr><tr>
+          <td class=num>18:50:48</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 77.5 run</td>
+          <td class=num>+6.93%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 77.5@2.10</td>
+          <td class=leg>LuckyExch no 81@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+37.2</td>
+        </tr><tr>
+          <td class=num>18:51:42</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+0.02%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 91.5@1.91</td>
+          <td class=leg>TomExch no 92@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:51:46</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+0.02%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 91.5@1.91</td>
+          <td class=leg>TomExch no 92@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>18:54:51</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 42.5 run</td>
+          <td class=num>+1.46%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.06</td>
+          <td class=leg>TomExch no 44@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+7.4</td>
+        </tr><tr>
+          <td class=num>18:54:54</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+1.10%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 90.5@1.95</td>
+          <td class=leg>TomExch no 91@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+5.6</td>
+        </tr><tr>
+          <td class=num>18:54:54</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 42.5 run</td>
+          <td class=num>+1.46%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.06</td>
+          <td class=leg>TomExch no 44@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+7.4</td>
+        </tr><tr>
+          <td class=num>18:54:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+1.10%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 90.5@1.95</td>
+          <td class=leg>TomExch no 91@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+5.6</td>
+        </tr><tr>
+          <td class=num>18:54:57</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 42.5 run</td>
+          <td class=num>+1.46%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.06</td>
+          <td class=leg>TomExch no 44@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+7.4</td>
+        </tr><tr>
+          <td class=num>18:55:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+1.10%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 90.5@1.95</td>
+          <td class=leg>TomExch no 91@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+5.6</td>
+        </tr><tr>
+          <td class=num>18:55:00</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 42.5 run</td>
+          <td class=num>+1.46%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.06</td>
+          <td class=leg>TomExch no 44@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+7.4</td>
+        </tr><tr>
+          <td class=num>18:55:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>20 over bangladesh</td>
+          <td class=num>+1.10%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 90.5@1.95</td>
+          <td class=leg>TomExch no 91@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+5.6</td>
+        </tr><tr>
+          <td class=num>18:55:04</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 42.5 run</td>
+          <td class=num>+1.46%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 42.5@2.06</td>
+          <td class=leg>TomExch no 44@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+7.4</td>
+        </tr><tr>
+          <td class=num>18:55:26</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 7.5</td>
+          <td class=num>+6.90%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 7.5@2.32</td>
+          <td class=leg>TomExch no 8@2.00</td>
+          <td class=num>@ 2.32</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>18:58:47</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 46.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@2.02</td>
+          <td class=leg>TomExch no 48@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:58:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 46.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@2.02</td>
+          <td class=leg>TomExch no 48@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>18:58:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 46.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 46.5@2.02</td>
+          <td class=leg>TomExch no 48@2.00</td>
+          <td class=num>est</td>
+          <td class="num neg">-1.2</td>
+        </tr><tr>
+          <td class=num>18:59:51</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+4.3</td>
+        </tr><tr>
+          <td class=num>18:59:55</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+0.86%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.90</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-2.3</td>
+        </tr><tr>
+          <td class=num>19:00:46</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>19:00:49</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>19:00:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.13%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.91</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+5.7</td>
+        </tr><tr>
+          <td class=num>19:02:46</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>19:02:50</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>19:02:53</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+7.1</td>
+        </tr><tr>
+          <td class=num>19:02:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>21 over</td>
+          <td class=num>+1.41%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.92</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-3.7</td>
+        </tr><tr>
+          <td class=num>19:03:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>tanzid hasan run fours 7.5</td>
+          <td class=num>+6.14%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 7.5@2.28</td>
+          <td class=leg>TomExch no 8@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+32.7</td>
+        </tr><tr>
+          <td class=num>19:03:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 51.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 51.5@2.04</td>
+          <td class=leg>SkyExch no 52@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:03:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 51.5 run</td>
+          <td class=num>+3.36%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 51.5@2.04</td>
+          <td class=leg>LuckyExch no 54@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+17.4</td>
+        </tr><tr>
+          <td class=num>19:03:16</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 51.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 51.5@2.04</td>
+          <td class=leg>SkyExch no 52@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:03:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 51.5 run</td>
+          <td class=num>+3.36%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 51.5@2.04</td>
+          <td class=leg>LuckyExch no 54@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+17.4</td>
+        </tr><tr>
+          <td class=num>19:03:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 51.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 51.5@2.04</td>
+          <td class=leg>SkyExch no 52@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:04:03</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 69.5 run</td>
+          <td class=num>+3.84%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 69.5@2.06</td>
+          <td class=leg>LuckyExch no 72@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+19.9</td>
+        </tr><tr>
+          <td class=num>19:04:06</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 69.5 run</td>
+          <td class=num>+3.84%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 69.5@2.06</td>
+          <td class=leg>LuckyExch no 72@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+19.9</td>
+        </tr><tr>
+          <td class=num>19:04:09</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.94%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.94</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+9.9</td>
+        </tr><tr>
+          <td class=num>19:04:13</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.94%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.94</td>
+          <td class=leg>TomExch no 5@2.15</td>
+          <td class=num>est</td>
+          <td class="num neg">-5.1</td>
+        </tr><tr>
+          <td class=num>19:08:18</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>19:08:22</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>19:08:25</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>19:08:28</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num></td>
+          <td class="num pos">+8.5</td>
+        </tr><tr>
+          <td class=num>19:08:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>22 over</td>
+          <td class=num>+1.67%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 4.5@1.93</td>
+          <td class=leg>SkyExch no 5@2.15</td>
+          <td class=num>@ 1.93</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>19:11:16</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>25 over bangladesh</td>
+          <td class=num>+0.02%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 114.5@1.91</td>
+          <td class=leg>TomExch no 115@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>19:11:19</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>25 over bangladesh</td>
+          <td class=num>+0.02%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 114.5@1.91</td>
+          <td class=leg>TomExch no 115@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+0.1</td>
+        </tr><tr>
+          <td class=num>19:12:17</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 53.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 53.5@2.02</td>
+          <td class=leg>SkyExch no 54@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>19:12:21</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 53.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 53.5@2.02</td>
+          <td class=leg>SkyExch no 54@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>19:18:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 52.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 52.5@2.04</td>
+          <td class=leg>TomExch no 55@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:18:12</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 52.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 52.5@2.04</td>
+          <td class=leg>TomExch no 55@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:18:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 52.5 run</td>
+          <td class=num>+0.98%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 52.5@2.04</td>
+          <td class=leg>TomExch no 55@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+5.0</td>
+        </tr><tr>
+          <td class=num>19:18:49</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 87.5 run</td>
+          <td class=num>+6.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 87.5@2.08</td>
+          <td class=leg>LuckyExch no 91@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+34.6</td>
+        </tr><tr>
+          <td class=num>19:18:52</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 87.5 run</td>
+          <td class=num>+6.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 87.5@2.08</td>
+          <td class=leg>LuckyExch no 91@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+34.6</td>
+        </tr><tr>
+          <td class=num>19:18:56</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 87.5 run</td>
+          <td class=num>+6.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 87.5@2.08</td>
+          <td class=leg>LuckyExch no 91@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+34.6</td>
+        </tr><tr>
+          <td class=num>19:18:59</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 87.5 run</td>
+          <td class=num>+6.47%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 87.5@2.08</td>
+          <td class=leg>LuckyExch no 91@2.20</td>
+          <td class=num></td>
+          <td class="num pos">+34.6</td>
+        </tr><tr>
+          <td class=num>19:19:02</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 87.5 run</td>
+          <td class=num>+6.47%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 87.5@2.08</td>
+          <td class=leg>LuckyExch no 91@2.20</td>
+          <td class=num>@ 2.08</td>
+          <td class="num pos">+0.0</td>
+        </tr><tr>
+          <td class=num>19:21:08</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 83.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 83.5@2.08</td>
+          <td class=leg>TomExch no 84@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>19:21:11</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 83.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 83.5@2.08</td>
+          <td class=leg>TomExch no 84@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>19:21:15</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hasan 83.5 run</td>
+          <td class=num>+4.30%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 83.5@2.08</td>
+          <td class=leg>TomExch no 84@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+22.5</td>
+        </tr><tr>
+          <td class=num>19:22:35</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 64.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 64.5@2.02</td>
+          <td class=leg>SkyExch no 65@2.00</td>
+          <td class=num></td>
+          <td class="num pos">+2.5</td>
+        </tr><tr>
+          <td class=num>19:22:38</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 64.5 run</td>
+          <td class=num>+0.50%</td>
+          <td><span class="pill pill-legged">LEGGED</span></td>
+          <td class=leg>SkyExch(Prem) over 64.5@2.02</td>
+          <td class=leg>SkyExch no 65@2.00</td>
+          <td class=num>est</td>
+          <td class="num neg">-1.2</td>
+        </tr><tr>
+          <td class=num>19:23:29</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 64.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 64.5@2.02</td>
+          <td class=leg>SkyExch no 65@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr><tr>
+          <td class=num>19:23:32</td>
+          <td class=mtag>ZIM</td>
+          <td class=mkt>hridoy 64.5 run</td>
+          <td class=num>+2.88%</td>
+          <td><span class="pill pill-cashed">CASHED</span></td>
+          <td class=leg>SkyExch(Prem) over 64.5@2.02</td>
+          <td class=leg>SkyExch no 65@2.10</td>
+          <td class=num></td>
+          <td class="num pos">+14.8</td>
+        </tr></tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    <p><b>Reading it.</b> Net P&amp;L is realised money after unwinding failed legs — not the modelled
+    lock of the opportunities report. A negative net at low latency with a positive net at higher latency
+    means speed is your constraint; a negative net everywhere means the detected edges do not survive real
+    execution. P&amp;L is net of <b>per-book commission</b> — each winning leg charged its own book/market rate (see table above), not one flat rate but
+    still ignores <b>session stake caps</b> — the profit assumes full fills on liquidity-limited markets, so
+    treat it as an optimistic-on-size, realistic-on-price figure, not a settled P&amp;L statement.</p>
+  </footer>
+</div>

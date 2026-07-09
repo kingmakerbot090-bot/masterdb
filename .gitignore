@@ -1,0 +1,48 @@
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ── Browser profiles & secrets (never commit) ─────────────────────────────
+state/peach_profile/
+state/sessions/
+**/*_profile/
+config.local.py
+
+# ── Large / regenerable data (keep the tree, ignore the bulk) ─────────────
+# Raw feeds and DBs are big and reproducible from source — don't version them.
+data/raw/
+data/db/
+data/live/
+# Keep curated reference data and processed outputs you can't easily rebuild:
+!data/reference/
+!data/processed/
+
+# ── Bulk data still living under apps/ (Phase 2 hoist not done yet) ───────
+# Large and regenerable; kept out so this stays a CODE backup. Drop these lines
+# once the data is hoisted into data/raw/.
+apps/googledash/
+apps/edge_dashboard/cricsheet/
+apps/edge_dashboard/backup_20260705_1946/
+apps/ratings/ipl_json/
+apps/ratings/ipl_json.zip
+
+# ── Runtime droppings ─────────────────────────────────────────────────────
+*.log
+*.pid
+state/
+ops/logs/
+**/scraper_state/
+.anthropic_key
+
+# ── Editor / OS ───────────────────────────────────────────────────────────
+.vscode/
+.DS_Store
+Thumbs.db
+
+# These two apps carry their own .git (pre-monorepo history) and are committed
+# in place. Tracking them here would store an empty gitlink, not their files.
+apps/edge_dashboard/
+apps/odds_dashboard/

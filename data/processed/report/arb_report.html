@@ -1,0 +1,1922 @@
+<title>Cricket Arbitrage Report</title>
+<style>
+:root{
+  --paper:#f5f7f5; --card:#ffffff; --ink:#14191b; --ink-soft:#5c666a; --ink-faint:#8a9599;
+  --line:#dde3df; --line-soft:#e9eeea; --accent:#0e7a4c; --pos:#0e7a4c; --loss:#b13a24;
+  --arb-bg:#e4f1e9; --arb-fg:#0c6b43; --mid-bg:#f6ecd6; --mid-fg:#8a6410; --hl:#eef5f0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0d1012; --card:#151b1d; --ink:#e7ecea; --ink-soft:#9aa4a0; --ink-faint:#6c7773;
+  --line:#232b2d; --line-soft:#1c2325; --accent:#41c08c; --pos:#41c08c; --loss:#e0745c;
+  --arb-bg:#123024; --arb-fg:#5cd39e; --mid-bg:#2e2814; --mid-fg:#d6ac54; --hl:#141d19;
+}}
+:root[data-theme="light"]{
+  --paper:#f5f7f5; --card:#ffffff; --ink:#14191b; --ink-soft:#5c666a; --ink-faint:#8a9599;
+  --line:#dde3df; --line-soft:#e9eeea; --accent:#0e7a4c; --pos:#0e7a4c; --loss:#b13a24;
+  --arb-bg:#e4f1e9; --arb-fg:#0c6b43; --mid-bg:#f6ecd6; --mid-fg:#8a6410; --hl:#eef5f0;
+}
+:root[data-theme="dark"]{
+  --paper:#0d1012; --card:#151b1d; --ink:#e7ecea; --ink-soft:#9aa4a0; --ink-faint:#6c7773;
+  --line:#232b2d; --line-soft:#1c2325; --accent:#41c08c; --pos:#41c08c; --loss:#e0745c;
+  --arb-bg:#123024; --arb-fg:#5cd39e; --mid-bg:#2e2814; --mid-fg:#d6ac54; --hl:#141d19;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums;
+  font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 28px 80px}
+.head{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:32px}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:2.5rem;line-height:1.08;
+  margin:.35em 0 .1em;text-wrap:balance;letter-spacing:-.01em}
+.sub{font-family:Georgia,serif;font-size:1.15rem;color:var(--ink-soft);margin:.2em 0 .3em}
+.meta{font-size:.82rem;color:var(--ink-faint);margin:.4em 0 0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:36px}
+.kpi{background:var(--card);padding:18px 16px}
+.kpi.hl{background:var(--hl)}
+.k-n{font-size:1.7rem;font-weight:600;letter-spacing:-.02em}
+.k-l{font-size:.74rem;color:var(--ink-soft);margin-top:3px;letter-spacing:.02em}
+.pos{color:var(--pos)}
+section{margin-bottom:40px}
+h2{font-family:Georgia,serif;font-size:1.35rem;font-weight:600;margin:0 0 4px;display:flex;
+  align-items:baseline;gap:10px}
+.count{font-family:ui-monospace,monospace;font-size:.8rem;font-weight:600;color:var(--card);
+  background:var(--accent);border-radius:20px;padding:2px 9px}
+.lead{color:var(--ink-soft);font-size:.92rem;margin:.2em 0 16px;max-width:70ch}
+.dim{color:var(--ink-faint)}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:8px;padding:20px 24px}
+.note h2{font-size:1.05rem;margin-bottom:8px}
+.note p{font-size:.9rem;color:var(--ink-soft);margin:.55em 0;max-width:74ch}
+.note b{color:var(--ink)}
+.formula{font-family:ui-monospace,monospace;font-size:.9rem;background:var(--paper);
+  border:1px solid var(--line);border-radius:6px;padding:10px 14px;color:var(--ink)!important;
+  display:inline-block}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.scroll.tall{max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead th{position:sticky;top:0;background:var(--card);text-align:left;font-size:.7rem;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);font-weight:600;
+  padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--hl)}
+.idx{color:var(--ink-faint);width:34px}
+.edge{font-weight:600}.edge.pos{color:var(--pos)}.edge.zero{color:var(--ink-faint)}
+.held{color:var(--ink-soft)}
+.profit{color:var(--pos);font-weight:600}
+.mkt{font-weight:500;white-space:nowrap}
+.leg{color:var(--ink-soft);white-space:nowrap;font-size:.82rem}
+.leg b{color:var(--ink);text-transform:uppercase;font-size:.76rem;letter-spacing:.02em}
+.mtag{font-family:ui-monospace,monospace;font-size:.7rem;color:var(--ink-faint);letter-spacing:.03em}
+.dense td{padding:7px 12px}
+.chip{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+  padding:2px 8px;border-radius:20px;white-space:nowrap}
+.chip-arb{background:var(--arb-bg);color:var(--arb-fg)}
+.chip-middle{background:var(--mid-bg);color:var(--mid-fg)}
+.pill{font-size:.7rem;font-weight:700;letter-spacing:.05em;padding:3px 10px;border-radius:5px}
+.pill-lost{background:var(--loss);color:#fff}
+.pill-won{background:var(--accent);color:#fff}
+.pill-pending{background:var(--line);color:var(--ink-soft)}
+.empty{text-align:center;color:var(--ink-faint);padding:20px}
+.foot{border-top:1px solid var(--line);padding-top:20px;margin-top:8px}
+.foot p{font-size:.8rem;color:var(--ink-soft);margin:.5em 0;max-width:80ch}
+.foot b{color:var(--ink)}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:1.9rem}.wrap{padding:36px 16px 60px}}
+</style>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Arbitrage &amp; value-bet log · independent cross-reference</div>
+    <h1>Cricket Exchange Arbitrage Report</h1>
+    <p class="sub">England v India · Zimbabwe v Bangladesh</p>
+    <p class="meta">Session window 22:50:37–19:23:31 &nbsp;·&nbsp; generated 09 Jul 2026, 19:24 &nbsp;·&nbsp; stakes modelled at ₹10,000 per leg</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k-n num">155</div><div class="k-l">opportunities logged</div></div>
+    <div class="kpi hl"><div class="k-n num">35</div><div class="k-l">cashable (held ≥12s)</div></div>
+    <div class="kpi"><div class="k-n num pos">+15.28%</div><div class="k-l">best edge</div></div>
+    <div class="kpi"><div class="k-n num">+3.52%</div><div class="k-l">average edge</div></div>
+    <div class="kpi"><div class="k-n num">110/45</div><div class="k-l">arbs / middles</div></div>
+  </section>
+
+  <section class="note">
+    <h2>How to read this</h2>
+    <p>Each opportunity pairs a <b>Premium</b> (decimal-odds) quote against a complementary <b>session/fancy</b>
+    quote on another book. A session rate <i>r</i> is decimal odds <i>1&nbsp;+&nbsp;r/100</i>. The two legs cover
+    mutually-exclusive integer-run outcomes, so when the implied probabilities sum below 1 the position is a
+    locked profit regardless of result:</p>
+    <p class="formula">edge&nbsp;% = 100 × ( 1 − 1/prem_odds − 1/session_odds )</p>
+    <p><b>Cashable</b> = the opportunity persisted for at least <b>12 seconds</b> (the dwell time needed to place
+    both legs). <b>Held</b> shows how long each survived — longer is safer to execute. <b>Profit/10k</b> is the
+    guaranteed lock if both legs fill at ₹10,000 stake each. A <b>middle</b> can win <i>both</i> legs (upside above
+    the stated edge). Raw per-tick data and a full market-state snapshot for every opportunity are in the
+    accompanying <code>arbs_all_sightings.csv</code>, <code>arbs_cashable.csv</code> and <code>arb_dumps/</code>.</p>
+  </section>
+
+  <section>
+    <h2>Cashable arbitrages <span class="count">35</span></h2>
+    <p class="lead">Opportunities that survived long enough to realistically place both legs, ranked by edge.
+    Total locked profit if all were taken at ₹10k/leg: <b class="pos">+₹12,612</b>
+    <span class="dim">(a few rows are the same market via different session books — take one, not both).</span></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>First seen</th><th>Held</th><th>Edge</th><th>Type</th><th>Market</th>
+          <th>Premium leg</th><th>Session leg</th><th>Profit/10k</th></tr></thead>
+        <tbody><tr>
+      <td class="num idx">1</td>
+      <td class="num">23:27:37</td>
+      <td class="num held">27s</td>
+      <td class="num edge pos">+12.96%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 206.5</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 206.5 @ 2.70</td>
+      <td class="leg">SkyExch <b>no</b> 207 @ 2.00</td>
+      <td class="num profit">+1489</td>
+    </tr><tr>
+      <td class="num idx">2</td>
+      <td class="num">00:29:07</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+11.81%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">rana 17.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 17.5 @ 2.34</td>
+      <td class="leg">Peach <b>no</b> 19 @ 2.20</td>
+      <td class="num profit">+1339</td>
+    </tr><tr>
+      <td class="num idx">3</td>
+      <td class="num">17:35:36</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+8.25%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">sarkar 29.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 29.5 @ 2.16</td>
+      <td class="leg">SkyExch <b>no</b> 31 @ 2.20</td>
+      <td class="num profit">+899</td>
+    </tr><tr>
+      <td class="num idx">4</td>
+      <td class="num">00:12:07</td>
+      <td class="num held">29s</td>
+      <td class="num edge pos">+7.63%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">6 over ind</td>
+      <td class="leg">SkyExch(Prem) <b>under</b> 60.5 @ 2.36</td>
+      <td class="leg">SkyExch <b>yes</b> 58 @ 2.00</td>
+      <td class="num profit">+826</td>
+    </tr><tr>
+      <td class="num idx">5</td>
+      <td class="num">00:12:54</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+7.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">kishan 31.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 31.5 @ 2.12</td>
+      <td class="leg">TomExch <b>no</b> 32 @ 2.20</td>
+      <td class="num profit">+796</td>
+    </tr><tr>
+      <td class="num idx">6</td>
+      <td class="num">17:36:22</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+7.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 31.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 31.5 @ 2.12</td>
+      <td class="leg">LuckyExch <b>no</b> 32 @ 2.20</td>
+      <td class="num profit">+796</td>
+    </tr><tr>
+      <td class="num idx">7</td>
+      <td class="num">23:07:21</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+7.34%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">salt 65.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 65.5 @ 2.22</td>
+      <td class="leg">SkyExch <b>no</b> 66 @ 2.10</td>
+      <td class="num profit">+792</td>
+    </tr><tr>
+      <td class="num idx">8</td>
+      <td class="num">00:41:05</td>
+      <td class="num held">108s</td>
+      <td class="num edge pos">+6.52%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 6.5 @ 2.30</td>
+      <td class="leg">SkyExch <b>no</b> 7 @ 2.00</td>
+      <td class="num profit">+698</td>
+    </tr><tr>
+      <td class="num idx">9</td>
+      <td class="num">17:41:04</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+6.08%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">sarkar 31.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 31.5 @ 2.16</td>
+      <td class="leg">SkyExch <b>no</b> 32 @ 2.10</td>
+      <td class="num profit">+648</td>
+    </tr><tr>
+      <td class="num idx">10</td>
+      <td class="num">23:26:48</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+4.55%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">england total 205.5</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 205.5 @ 2.20</td>
+      <td class="leg">Peach <b>no</b> 207 @ 2.00</td>
+      <td class="num profit">+476</td>
+    </tr><tr>
+      <td class="num idx">11</td>
+      <td class="num">00:13:36</td>
+      <td class="num held">15s</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">iyer 31.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 31.5 @ 2.08</td>
+      <td class="leg">Peach <b>no</b> 32 @ 2.10</td>
+      <td class="num profit">+450</td>
+    </tr><tr>
+      <td class="num idx">12</td>
+      <td class="num">15:43:35</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">curran 94.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 94.5 @ 2.08</td>
+      <td class="leg">SkyExch <b>no</b> 99 @ 2.10</td>
+      <td class="num profit">+450</td>
+    </tr><tr>
+      <td class="num idx">13</td>
+      <td class="num">18:21:49</td>
+      <td class="num held">18s</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 50.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 50.5 @ 2.08</td>
+      <td class="leg">TomExch <b>no</b> 51 @ 2.10</td>
+      <td class="num profit">+450</td>
+    </tr><tr>
+      <td class="num idx">14</td>
+      <td class="num">18:45:58</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+3.27%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) <b>under</b> 89.5 @ 2.14</td>
+      <td class="leg">LuckyExch <b>yes</b> 89 @ 2.00</td>
+      <td class="num profit">+338</td>
+    </tr><tr>
+      <td class="num idx">15</td>
+      <td class="num">18:03:21</td>
+      <td class="num held">15s</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 67.5 @ 2.10</td>
+      <td class="leg">TomExch <b>no</b> 68 @ 2.00</td>
+      <td class="num profit">+244</td>
+    </tr><tr>
+      <td class="num idx">16</td>
+      <td class="num">18:03:24</td>
+      <td class="num held">15s</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 67.5 @ 2.10</td>
+      <td class="leg">SkyExch <b>no</b> 69 @ 2.00</td>
+      <td class="num profit">+244</td>
+    </tr><tr>
+      <td class="num idx">17</td>
+      <td class="num">23:25:50</td>
+      <td class="num held">24s</td>
+      <td class="num edge pos">+1.94%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 11.5 @ 1.91</td>
+      <td class="leg">TomExch <b>no</b> 12 @ 2.15</td>
+      <td class="num profit">+115</td>
+    </tr><tr>
+      <td class="num idx">18</td>
+      <td class="num">00:13:36</td>
+      <td class="num held">15s</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">iyer 31.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 31.5 @ 2.08</td>
+      <td class="leg">TomExch <b>no</b> 33 @ 2.00</td>
+      <td class="num profit">+196</td>
+    </tr><tr>
+      <td class="num idx">19</td>
+      <td class="num">00:21:59</td>
+      <td class="num held">22s</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">axar patel total fours 2.5</td>
+      <td class="leg">SkyExch(Prem) <b>under</b> 2.5 @ 2.08</td>
+      <td class="leg">Peach <b>yes</b> 1.5 @ 2.00</td>
+      <td class="num profit">+196</td>
+    </tr><tr>
+      <td class="num idx">20</td>
+      <td class="num">00:22:39</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">axar patel total fours 2.5</td>
+      <td class="leg">SkyExch(Prem) <b>under</b> 2.5 @ 2.08</td>
+      <td class="leg">Peach <b>yes</b> 1.5 @ 2.00</td>
+      <td class="num profit">+196</td>
+    </tr><tr>
+      <td class="num idx">21</td>
+      <td class="num">18:54:53</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+1.46%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 42.5 run</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 42.5 @ 2.06</td>
+      <td class="leg">TomExch <b>no</b> 44 @ 2.00</td>
+      <td class="num profit">+148</td>
+    </tr><tr>
+      <td class="num idx">22</td>
+      <td class="num">23:04:22</td>
+      <td class="num held">30s</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 7.5 @ 1.92</td>
+      <td class="leg">TomExch <b>no</b> 8 @ 2.15</td>
+      <td class="num profit">+143</td>
+    </tr><tr>
+      <td class="num idx">23</td>
+      <td class="num">23:04:25</td>
+      <td class="num held">27s</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 7.5 @ 1.92</td>
+      <td class="leg">SkyExch <b>no</b> 8 @ 2.15</td>
+      <td class="num profit">+143</td>
+    </tr><tr>
+      <td class="num idx">24</td>
+      <td class="num">23:04:01</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+1.36%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 7.5 @ 1.96</td>
+      <td class="leg">Peach <b>no</b> 8 @ 2.10</td>
+      <td class="num profit">+138</td>
+    </tr><tr>
+      <td class="num idx">25</td>
+      <td class="num">23:04:19</td>
+      <td class="num held">33s</td>
+      <td class="num edge pos">+1.36%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 7.5 @ 1.92</td>
+      <td class="leg">Peach <b>no</b> 8 @ 2.10</td>
+      <td class="num profit">+30</td>
+    </tr><tr>
+      <td class="num idx">26</td>
+      <td class="num">17:34:51</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 4.5 @ 1.91</td>
+      <td class="leg">TomExch <b>no</b> 5 @ 2.15</td>
+      <td class="num profit">+115</td>
+    </tr><tr>
+      <td class="num idx">27</td>
+      <td class="num">23:29:05</td>
+      <td class="num held">30s</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 12.5 @ 1.90</td>
+      <td class="leg">SkyExch <b>no</b> 13 @ 2.15</td>
+      <td class="num profit">+86</td>
+    </tr><tr>
+      <td class="num idx">28</td>
+      <td class="num">23:29:44</td>
+      <td class="num held">33s</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 12.5 @ 1.87</td>
+      <td class="leg">SkyExch <b>no</b> 13 @ 2.15</td>
+      <td class="num profit">+1</td>
+    </tr><tr>
+      <td class="num idx">29</td>
+      <td class="num">17:48:55</td>
+      <td class="num held">18s</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">6 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 4.5 @ 1.90</td>
+      <td class="leg">TomExch <b>no</b> 5 @ 2.15</td>
+      <td class="num profit">+86</td>
+    </tr><tr>
+      <td class="num idx">30</td>
+      <td class="num">23:25:59</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+0.83%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 11.5 @ 1.91</td>
+      <td class="leg">Peach <b>no</b> 12 @ 2.10</td>
+      <td class="num profit">+2</td>
+    </tr><tr>
+      <td class="num idx">31</td>
+      <td class="num">23:33:12</td>
+      <td class="num held">21s</td>
+      <td class="num edge pos">+0.58%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 12.5 @ 1.87</td>
+      <td class="leg">SkyExch <b>no</b> 13 @ 2.15</td>
+      <td class="num profit">+1</td>
+    </tr><tr>
+      <td class="num idx">32</td>
+      <td class="num">18:07:26</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 3.5 @ 2.02</td>
+      <td class="leg">LuckyExch <b>no</b> 4 @ 2.00</td>
+      <td class="num profit">+50</td>
+    </tr><tr>
+      <td class="num idx">33</td>
+      <td class="num">18:27:24</td>
+      <td class="num held">12s</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 4.5 @ 1.88</td>
+      <td class="leg">SkyExch <b>no</b> 5 @ 2.15</td>
+      <td class="num profit">+30</td>
+    </tr><tr>
+      <td class="num idx">34</td>
+      <td class="num">23:30:32</td>
+      <td class="num held">30s</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 12.5 @ 1.87</td>
+      <td class="leg">SkyExch <b>no</b> 13 @ 2.15</td>
+      <td class="num profit">+1</td>
+    </tr><tr>
+      <td class="num idx">35</td>
+      <td class="num">16:28:11</td>
+      <td class="num held">18s</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">47 over</td>
+      <td class="leg">SkyExch(Prem) <b>over</b> 6.5 @ 1.87</td>
+      <td class="leg">TomExch <b>no</b> 7 @ 2.15</td>
+      <td class="num profit">+1</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>All opportunities logged <span class="count">155</span></h2>
+    <p class="lead">Every +EV sighting captured, including transient ones that vanished before they were placeable.</p>
+    <div class="scroll tall">
+      <table class="dense">
+        <thead><tr><th>Time</th><th>Match</th><th>Edge</th><th>Type</th><th>Market</th>
+          <th>Premium leg</th><th>Session leg</th><th>Profit/10k</th></tr></thead>
+        <tbody><tr>
+      <td class="num">22:50:37</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.67%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">11 over</td>
+      <td class="leg">SkyExch(Prem) over 8.5@1.93</td>
+      <td class="leg">SkyExch no 9@2.15</td>
+      <td class="num">+170</td>
+    </tr><tr>
+      <td class="num">22:50:49</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">11 over</td>
+      <td class="leg">SkyExch(Prem) over 8.5@1.87</td>
+      <td class="leg">SkyExch no 9@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">22:50:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.74%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">salt 47.5 run</td>
+      <td class="leg">SkyExch(Prem) over 47.5@2.24</td>
+      <td class="leg">Peach no 49@2.10</td>
+      <td class="num">+839</td>
+    </tr><tr>
+      <td class="num">22:50:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.74%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">salt 47.5 run</td>
+      <td class="leg">SkyExch(Prem) over 47.5@2.24</td>
+      <td class="leg">TomExch no 49@2.10</td>
+      <td class="num">+839</td>
+    </tr><tr>
+      <td class="num">22:51:24</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.51%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">salt 52.5 run</td>
+      <td class="leg">SkyExch(Prem) over 52.5@2.18</td>
+      <td class="leg">Peach no 53@2.10</td>
+      <td class="num">+696</td>
+    </tr><tr>
+      <td class="num">22:51:30</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.51%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">salt 52.5 run</td>
+      <td class="leg">SkyExch(Prem) over 52.5@2.18</td>
+      <td class="leg">TomExch no 53@2.10</td>
+      <td class="num">+696</td>
+    </tr><tr>
+      <td class="num">22:51:58</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.51%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">salt 52.5 run</td>
+      <td class="leg">SkyExch(Prem) over 52.5@2.18</td>
+      <td class="leg">SkyExch no 53@2.10</td>
+      <td class="num">+696</td>
+    </tr><tr>
+      <td class="num">22:59:04</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.50%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">bethell 22.5 run</td>
+      <td class="leg">SkyExch(Prem) under 22.5@2.18</td>
+      <td class="leg">Peach yes 21@1.90</td>
+      <td class="num">+152</td>
+    </tr><tr>
+      <td class="num">22:59:14</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.13%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">bethell 22.5 run</td>
+      <td class="leg">SkyExch(Prem) under 22.5@2.18</td>
+      <td class="leg">Peach yes 21@2.00</td>
+      <td class="num">+431</td>
+    </tr><tr>
+      <td class="num">22:59:35</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.95%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">bethell 22.5 run</td>
+      <td class="leg">SkyExch(Prem) under 22.5@2.22</td>
+      <td class="leg">Peach yes 21@2.00</td>
+      <td class="num">+521</td>
+    </tr><tr>
+      <td class="num">23:00:23</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.17%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">bethell 22.5 run</td>
+      <td class="leg">SkyExch(Prem) under 22.5@2.22</td>
+      <td class="leg">Peach yes 21@2.05</td>
+      <td class="num">+658</td>
+    </tr><tr>
+      <td class="num">23:04:01</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+5.36%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">england total 190.5</td>
+      <td class="leg">SkyExch(Prem) over 190.5@2.24</td>
+      <td class="leg">TomExch no 192@2.00</td>
+      <td class="num">+566</td>
+    </tr><tr>
+      <td class="num">23:04:01</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.36%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.96</td>
+      <td class="leg">Peach no 8@2.10</td>
+      <td class="num">+138</td>
+    </tr><tr>
+      <td class="num">23:04:10</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+2.47%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.96</td>
+      <td class="leg">TomExch no 8@2.15</td>
+      <td class="num">+253</td>
+    </tr><tr>
+      <td class="num">23:04:22</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.92</td>
+      <td class="leg">TomExch no 8@2.15</td>
+      <td class="num">+143</td>
+    </tr><tr>
+      <td class="num">23:04:22</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.92</td>
+      <td class="leg">Peach no 8@2.10</td>
+      <td class="num">+30</td>
+    </tr><tr>
+      <td class="num">23:04:25</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.92</td>
+      <td class="leg">SkyExch no 8@2.15</td>
+      <td class="num">+143</td>
+    </tr><tr>
+      <td class="num">23:05:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+5.36%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 190.5</td>
+      <td class="leg">SkyExch(Prem) over 190.5@2.24</td>
+      <td class="leg">Peach no 191@2.00</td>
+      <td class="num">+566</td>
+    </tr><tr>
+      <td class="num">23:07:21</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.34%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">salt 65.5 run</td>
+      <td class="leg">SkyExch(Prem) over 65.5@2.22</td>
+      <td class="leg">SkyExch no 66@2.10</td>
+      <td class="num">+792</td>
+    </tr><tr>
+      <td class="num">23:10:05</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">curran 22.5 run</td>
+      <td class="leg">SkyExch(Prem) over 22.5@2.20</td>
+      <td class="leg">Peach no 24@2.10</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">23:10:05</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">curran 22.5 run</td>
+      <td class="leg">SkyExch(Prem) over 22.5@2.20</td>
+      <td class="leg">SkyExch no 23@2.10</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">23:12:52</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.94%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">16 over</td>
+      <td class="leg">SkyExch(Prem) over 9.5@1.94</td>
+      <td class="leg">TomExch no 10@2.15</td>
+      <td class="num">+198</td>
+    </tr><tr>
+      <td class="num">23:13:20</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.67%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">16 over</td>
+      <td class="leg">SkyExch(Prem) over 9.5@1.93</td>
+      <td class="leg">TomExch no 10@2.15</td>
+      <td class="num">+170</td>
+    </tr><tr>
+      <td class="num">23:24:26</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.14%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 195.5</td>
+      <td class="leg">SkyExch(Prem) over 195.5@2.28</td>
+      <td class="leg">Peach no 196@2.00</td>
+      <td class="num">+654</td>
+    </tr><tr>
+      <td class="num">23:24:26</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.14%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">england total 195.5</td>
+      <td class="leg">SkyExch(Prem) over 195.5@2.28</td>
+      <td class="leg">SkyExch no 197@2.00</td>
+      <td class="num">+654</td>
+    </tr><tr>
+      <td class="num">23:24:26</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.14%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 195.5</td>
+      <td class="leg">SkyExch(Prem) over 195.5@2.28</td>
+      <td class="leg">TomExch no 196@2.00</td>
+      <td class="num">+654</td>
+    </tr><tr>
+      <td class="num">23:24:38</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.14%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">england total 195.5</td>
+      <td class="leg">SkyExch(Prem) over 195.5@2.28</td>
+      <td class="leg">Peach no 201@2.00</td>
+      <td class="num">+654</td>
+    </tr><tr>
+      <td class="num">23:25:08</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.58%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">18 over</td>
+      <td class="leg">SkyExch(Prem) over 10.5@1.89</td>
+      <td class="leg">TomExch no 11@2.15</td>
+      <td class="num">+58</td>
+    </tr><tr>
+      <td class="num">23:25:08</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.58%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">18 over</td>
+      <td class="leg">SkyExch(Prem) over 10.5@1.89</td>
+      <td class="leg">SkyExch no 11@2.15</td>
+      <td class="num">+58</td>
+    </tr><tr>
+      <td class="num">23:25:50</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.63%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 204.5</td>
+      <td class="leg">SkyExch(Prem) over 204.5@2.36</td>
+      <td class="leg">Peach no 205@2.00</td>
+      <td class="num">+826</td>
+    </tr><tr>
+      <td class="num">23:25:50</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.94%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 11.5@1.94</td>
+      <td class="leg">TomExch no 12@2.15</td>
+      <td class="num">+198</td>
+    </tr><tr>
+      <td class="num">23:25:53</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+10.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 204.5</td>
+      <td class="leg">SkyExch(Prem) over 204.5@2.36</td>
+      <td class="leg">Peach no 205@2.10</td>
+      <td class="num">+1112</td>
+    </tr><tr>
+      <td class="num">23:25:53</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+10.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 204.5</td>
+      <td class="leg">SkyExch(Prem) over 204.5@2.36</td>
+      <td class="leg">TomExch no 205@2.10</td>
+      <td class="num">+1112</td>
+    </tr><tr>
+      <td class="num">23:25:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.83%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 11.5@1.94</td>
+      <td class="leg">Peach no 12@2.10</td>
+      <td class="num">+84</td>
+    </tr><tr>
+      <td class="num">23:26:02</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 11.5@1.91</td>
+      <td class="leg">TomExch no 12@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">23:26:02</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.02%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 11.5@1.91</td>
+      <td class="leg">Peach no 12@2.10</td>
+      <td class="num">+2</td>
+    </tr><tr>
+      <td class="num">23:26:48</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.55%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">england total 205.5</td>
+      <td class="leg">SkyExch(Prem) over 205.5@2.20</td>
+      <td class="leg">Peach no 207@2.00</td>
+      <td class="num">+476</td>
+    </tr><tr>
+      <td class="num">23:27:37</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+12.96%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">england total 206.5</td>
+      <td class="leg">SkyExch(Prem) over 206.5@2.70</td>
+      <td class="leg">SkyExch no 207@2.00</td>
+      <td class="num">+1489</td>
+    </tr><tr>
+      <td class="num">23:28:14</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.91</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">23:28:50</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.94%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.94</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+198</td>
+    </tr><tr>
+      <td class="num">23:29:05</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.90</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">23:30:02</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">19 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.87</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">23:32:26</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.87</td>
+      <td class="leg">TomExch no 13@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">23:33:12</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.58%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.89</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+58</td>
+    </tr><tr>
+      <td class="num">23:33:30</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over</td>
+      <td class="leg">SkyExch(Prem) over 12.5@1.87</td>
+      <td class="leg">SkyExch no 13@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">00:12:04</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">iyer 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.08</td>
+      <td class="leg">TomExch no 32@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">00:12:07</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.63%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">6 over ind</td>
+      <td class="leg">SkyExch(Prem) under 60.5@2.36</td>
+      <td class="leg">SkyExch yes 58@2.00</td>
+      <td class="num">+826</td>
+    </tr><tr>
+      <td class="num">00:12:07</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">iyer 30.5 run</td>
+      <td class="leg">SkyExch(Prem) over 30.5@2.08</td>
+      <td class="leg">Peach no 31@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">00:12:07</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">iyer 30.5 run</td>
+      <td class="leg">SkyExch(Prem) over 30.5@2.08</td>
+      <td class="leg">TomExch no 32@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">00:12:54</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">kishan 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.12</td>
+      <td class="leg">TomExch no 32@2.20</td>
+      <td class="num">+796</td>
+    </tr><tr>
+      <td class="num">00:12:57</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+5.21%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">kishan 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.12</td>
+      <td class="leg">Peach no 32@2.10</td>
+      <td class="num">+550</td>
+    </tr><tr>
+      <td class="num">00:13:36</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">iyer 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.08</td>
+      <td class="leg">Peach no 32@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">00:13:36</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">iyer 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.08</td>
+      <td class="leg">TomExch no 33@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">00:14:39</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+7.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">kishan 36.5 run</td>
+      <td class="leg">SkyExch(Prem) over 36.5@2.12</td>
+      <td class="leg">TomExch no 38@2.20</td>
+      <td class="num">+796</td>
+    </tr><tr>
+      <td class="num">00:14:39</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+5.21%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">kishan 36.5 run</td>
+      <td class="leg">SkyExch(Prem) over 36.5@2.12</td>
+      <td class="leg">Peach no 38@2.10</td>
+      <td class="num">+550</td>
+    </tr><tr>
+      <td class="num">00:14:48</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">kishan 35.5 run</td>
+      <td class="leg">SkyExch(Prem) over 35.5@2.10</td>
+      <td class="leg">TomExch no 37@2.20</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">00:15:50</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">5 over</td>
+      <td class="leg">SkyExch(Prem) over 9.5@1.91</td>
+      <td class="leg">SkyExch no 10@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">00:21:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">axar patel total fours 2.5</td>
+      <td class="leg">SkyExch(Prem) under 2.5@2.08</td>
+      <td class="leg">Peach yes 1.5@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">00:22:33</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">patel 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.20</td>
+      <td class="leg">Peach no 30@2.10</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">00:22:54</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">patel 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.20</td>
+      <td class="leg">TomExch no 30@2.10</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">00:23:04</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">axar patel total fours 2.5</td>
+      <td class="leg">SkyExch(Prem) under 2.5@2.02</td>
+      <td class="leg">Peach yes 1.4@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">00:28:40</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.88%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">rana 13.5 run</td>
+      <td class="leg">SkyExch(Prem) over 13.5@1.83</td>
+      <td class="leg">TomExch no 15@2.30</td>
+      <td class="num">+191</td>
+    </tr><tr>
+      <td class="num">00:29:04</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+10.71%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">rana 18.5 run</td>
+      <td class="leg">SkyExch(Prem) over 18.5@2.40</td>
+      <td class="leg">Peach no 19@2.10</td>
+      <td class="num">+1200</td>
+    </tr><tr>
+      <td class="num">00:29:07</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+9.65%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">rana 17.5 run</td>
+      <td class="leg">SkyExch(Prem) over 17.5@2.34</td>
+      <td class="leg">Peach no 19@2.10</td>
+      <td class="num">+1068</td>
+    </tr><tr>
+      <td class="num">00:29:07</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+9.65%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">rana 17.5 run</td>
+      <td class="leg">SkyExch(Prem) over 17.5@2.34</td>
+      <td class="leg">TomExch no 18@2.10</td>
+      <td class="num">+1068</td>
+    </tr><tr>
+      <td class="num">00:29:13</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+11.81%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">rana 17.5 run</td>
+      <td class="leg">SkyExch(Prem) over 17.5@2.34</td>
+      <td class="leg">Peach no 19@2.20</td>
+      <td class="num">+1339</td>
+    </tr><tr>
+      <td class="num">00:29:32</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+10.71%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">rana 18.5 run</td>
+      <td class="leg">SkyExch(Prem) over 18.5@2.40</td>
+      <td class="leg">TomExch no 19@2.10</td>
+      <td class="num">+1200</td>
+    </tr><tr>
+      <td class="num">00:30:59</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over ind</td>
+      <td class="leg">SkyExch(Prem) under 83.5@2.18</td>
+      <td class="leg">TomExch yes 83@1.90</td>
+      <td class="num">+152</td>
+    </tr><tr>
+      <td class="num">00:31:17</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+1.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over ind</td>
+      <td class="leg">SkyExch(Prem) under 83.5@2.18</td>
+      <td class="leg">SkyExch yes 83@1.90</td>
+      <td class="num">+152</td>
+    </tr><tr>
+      <td class="num">00:31:23</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">9 over</td>
+      <td class="leg">SkyExch(Prem) over 7.5@1.90</td>
+      <td class="leg">TomExch no 8@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">00:36:09</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+0.20%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">dube 17.5 run</td>
+      <td class="leg">SkyExch(Prem) under 17.5@2.12</td>
+      <td class="leg">SkyExch yes 16@1.90</td>
+      <td class="num">+20</td>
+    </tr><tr>
+      <td class="num">00:41:05</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+4.55%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over</td>
+      <td class="leg">SkyExch(Prem) over 6.5@2.20</td>
+      <td class="leg">SkyExch no 7@2.00</td>
+      <td class="num">+476</td>
+    </tr><tr>
+      <td class="num">00:42:35</td>
+      <td class="mtag">ENG</td>
+      <td class="num edge pos">+6.52%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over</td>
+      <td class="leg">SkyExch(Prem) over 6.5@2.30</td>
+      <td class="leg">SkyExch no 7@2.00</td>
+      <td class="num">+698</td>
+    </tr><tr>
+      <td class="num">15:39:03</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.84%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">curran 96.5 run</td>
+      <td class="leg">SkyExch(Prem) over 96.5@2.06</td>
+      <td class="leg">Peach no 97@2.10</td>
+      <td class="num">+399</td>
+    </tr><tr>
+      <td class="num">15:39:03</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.84%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">curran 96.5 run</td>
+      <td class="leg">SkyExch(Prem) over 96.5@2.06</td>
+      <td class="leg">TomExch no 98@2.10</td>
+      <td class="num">+399</td>
+    </tr><tr>
+      <td class="num">15:43:35</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">curran 94.5 run</td>
+      <td class="leg">SkyExch(Prem) over 94.5@2.08</td>
+      <td class="leg">SkyExch no 99@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">15:47:00</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">38 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.88</td>
+      <td class="leg">Peach no 5@2.15</td>
+      <td class="num">+30</td>
+    </tr><tr>
+      <td class="num">15:48:03</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">38 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.88</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+30</td>
+    </tr><tr>
+      <td class="num">15:48:37</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">38 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.87</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">16:27:52</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.58%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">47 over</td>
+      <td class="leg">SkyExch(Prem) over 6.5@1.89</td>
+      <td class="leg">TomExch no 7@2.15</td>
+      <td class="num">+58</td>
+    </tr><tr>
+      <td class="num">16:28:11</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">47 over</td>
+      <td class="leg">SkyExch(Prem) over 6.5@1.87</td>
+      <td class="leg">TomExch no 7@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">17:27:53</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.78%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">sarkar 21.5 run</td>
+      <td class="leg">SkyExch(Prem) over 21.5@1.86</td>
+      <td class="leg">TomExch no 22@2.20</td>
+      <td class="num">+79</td>
+    </tr><tr>
+      <td class="num">17:28:14</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+15.28%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">1 over</td>
+      <td class="leg">SkyExch(Prem) over 0.5@2.88</td>
+      <td class="leg">TomExch no 2@2.00</td>
+      <td class="num">+1803</td>
+    </tr><tr>
+      <td class="num">17:28:20</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+15.28%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">1 over</td>
+      <td class="leg">SkyExch(Prem) over 0.5@2.88</td>
+      <td class="leg">SkyExch no 2@2.00</td>
+      <td class="num">+1803</td>
+    </tr><tr>
+      <td class="num">17:31:40</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.47%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">soumya sarkar run fours 2.5</td>
+      <td class="leg">SkyExch(Prem) over 2.5@1.96</td>
+      <td class="leg">TomExch no 3@2.15</td>
+      <td class="num">+253</td>
+    </tr><tr>
+      <td class="num">17:32:25</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.47%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">soumya sarkar run fours 2.5</td>
+      <td class="leg">SkyExch(Prem) over 2.5@1.96</td>
+      <td class="leg">SkyExch no 3@2.15</td>
+      <td class="num">+253</td>
+    </tr><tr>
+      <td class="num">17:32:52</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.21%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.95</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+226</td>
+    </tr><tr>
+      <td class="num">17:34:51</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.91</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">17:34:51</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.91</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">17:35:36</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+8.25%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">sarkar 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.16</td>
+      <td class="leg">SkyExch no 31@2.20</td>
+      <td class="num">+899</td>
+    </tr><tr>
+      <td class="num">17:36:22</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+7.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.12</td>
+      <td class="leg">LuckyExch no 32@2.20</td>
+      <td class="num">+796</td>
+    </tr><tr>
+      <td class="num">17:36:25</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.90</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">17:36:34</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">3 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.90</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">17:36:37</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+5.65%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">sarkar 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.14</td>
+      <td class="leg">SkyExch no 31@2.10</td>
+      <td class="num">+599</td>
+    </tr><tr>
+      <td class="num">17:41:04</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+6.08%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">sarkar 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.16</td>
+      <td class="leg">SkyExch no 32@2.10</td>
+      <td class="num">+648</td>
+    </tr><tr>
+      <td class="num">17:42:26</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+6.00%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 35.5 run</td>
+      <td class="leg">SkyExch(Prem) over 35.5@2.06</td>
+      <td class="leg">LuckyExch no 36@2.20</td>
+      <td class="num">+638</td>
+    </tr><tr>
+      <td class="num">17:47:12</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">tanzid hasan run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.08</td>
+      <td class="leg">TomExch no 4@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">17:48:18</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">tanzid hasan run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.10</td>
+      <td class="leg">TomExch no 4@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">17:48:55</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">6 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.90</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">18:03:21</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 67.5@2.10</td>
+      <td class="leg">TomExch no 68@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:03:24</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 67.5@2.10</td>
+      <td class="leg">SkyExch no 69@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:03:39</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 67.5@2.10</td>
+      <td class="leg">TomExch no 69@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:04:09</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+5.21%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hasan 34.5 run</td>
+      <td class="leg">SkyExch(Prem) over 34.5@2.12</td>
+      <td class="leg">LuckyExch no 36@2.10</td>
+      <td class="num">+550</td>
+    </tr><tr>
+      <td class="num">18:05:15</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">10 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 46.5@1.92</td>
+      <td class="leg">SkyExch no 47@2.10</td>
+      <td class="num">+30</td>
+    </tr><tr>
+      <td class="num">18:05:52</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 42.5 run</td>
+      <td class="leg">SkyExch(Prem) over 42.5@2.08</td>
+      <td class="leg">TomExch no 43@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">18:05:52</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.92%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">15 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) under 70.5@2.08</td>
+      <td class="leg">SkyExch yes 70@2.00</td>
+      <td class="num">+196</td>
+    </tr><tr>
+      <td class="num">18:06:01</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.02</td>
+      <td class="leg">SkyExch no 4@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">18:06:01</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.02</td>
+      <td class="leg">TomExch no 4@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">18:07:26</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.02</td>
+      <td class="leg">LuckyExch no 4@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">18:08:17</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.76%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 43.5 run</td>
+      <td class="leg">SkyExch(Prem) over 43.5@2.10</td>
+      <td class="leg">TomExch no 44@2.10</td>
+      <td class="num">+500</td>
+    </tr><tr>
+      <td class="num">18:08:33</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.98%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.04</td>
+      <td class="leg">SkyExch no 4@2.00</td>
+      <td class="num">+99</td>
+    </tr><tr>
+      <td class="num">18:08:33</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.98%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">najmul hossain shanto run fours 3.5</td>
+      <td class="leg">SkyExch(Prem) over 3.5@2.04</td>
+      <td class="leg">TomExch no 4@2.00</td>
+      <td class="num">+99</td>
+    </tr><tr>
+      <td class="num">18:13:19</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.36%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.04</td>
+      <td class="leg">LuckyExch no 30@2.10</td>
+      <td class="num">+348</td>
+    </tr><tr>
+      <td class="num">18:13:40</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.88%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.02</td>
+      <td class="leg">LuckyExch no 30@2.10</td>
+      <td class="num">+296</td>
+    </tr><tr>
+      <td class="num">18:13:58</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">11 over</td>
+      <td class="leg">SkyExch(Prem) over 3.5@1.87</td>
+      <td class="leg">SkyExch no 4@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">18:14:04</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.01%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">11 over</td>
+      <td class="leg">SkyExch(Prem) over 3.5@1.87</td>
+      <td class="leg">TomExch no 4@2.15</td>
+      <td class="num">+1</td>
+    </tr><tr>
+      <td class="num">18:14:16</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.88%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.02</td>
+      <td class="leg">LuckyExch no 31@2.10</td>
+      <td class="num">+296</td>
+    </tr><tr>
+      <td class="num">18:21:49</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 50.5 run</td>
+      <td class="leg">SkyExch(Prem) over 50.5@2.08</td>
+      <td class="leg">TomExch no 51@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">18:25:23</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.67%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.93</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+170</td>
+    </tr><tr>
+      <td class="num">18:27:24</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">14 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.88</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+30</td>
+    </tr><tr>
+      <td class="num">18:27:39</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 29.5 run</td>
+      <td class="leg">SkyExch(Prem) over 29.5@2.00</td>
+      <td class="leg">LuckyExch no 31@2.10</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:28:46</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.76%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 59.5 run</td>
+      <td class="leg">SkyExch(Prem) over 59.5@2.10</td>
+      <td class="leg">LuckyExch no 60@2.10</td>
+      <td class="num">+500</td>
+    </tr><tr>
+      <td class="num">18:32:36</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.76%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 30.5 run</td>
+      <td class="leg">SkyExch(Prem) over 30.5@2.10</td>
+      <td class="leg">LuckyExch no 32@2.10</td>
+      <td class="num">+500</td>
+    </tr><tr>
+      <td class="num">18:32:36</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 30.5 run</td>
+      <td class="leg">SkyExch(Prem) over 30.5@2.10</td>
+      <td class="leg">SkyExch no 32@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:36:41</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 65.5 run</td>
+      <td class="leg">SkyExch(Prem) over 65.5@2.08</td>
+      <td class="leg">LuckyExch no 66@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">18:38:06</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 32.5 run</td>
+      <td class="leg">SkyExch(Prem) over 32.5@2.10</td>
+      <td class="leg">TomExch no 33@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:39:04</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">17 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.91</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">18:42:53</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">17 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.92</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+143</td>
+    </tr><tr>
+      <td class="num">18:42:53</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">17 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.92</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+143</td>
+    </tr><tr>
+      <td class="num">18:43:08</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.98%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 31.5 run</td>
+      <td class="leg">SkyExch(Prem) over 31.5@2.04</td>
+      <td class="leg">SkyExch no 33@2.00</td>
+      <td class="num">+99</td>
+    </tr><tr>
+      <td class="num">18:44:21</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+9.28%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">tanzid hasan run fours 6.5</td>
+      <td class="leg">SkyExch(Prem) over 6.5@2.32</td>
+      <td class="leg">LuckyExch no 8@2.10</td>
+      <td class="num">+1023</td>
+    </tr><tr>
+      <td class="num">18:44:21</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+5.53%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">towhid hridoy run fours 2.5</td>
+      <td class="leg">SkyExch(Prem) over 2.5@2.04</td>
+      <td class="leg">LuckyExch no 3@2.20</td>
+      <td class="num">+585</td>
+    </tr><tr>
+      <td class="num">18:45:58</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.27%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) under 89.5@2.14</td>
+      <td class="leg">LuckyExch yes 89@2.00</td>
+      <td class="num">+338</td>
+    </tr><tr>
+      <td class="num">18:47:16</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.38%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) under 90.5@2.10</td>
+      <td class="leg">SkyExch yes 90@2.00</td>
+      <td class="num">+244</td>
+    </tr><tr>
+      <td class="num">18:50:49</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+6.93%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hasan 77.5 run</td>
+      <td class="leg">SkyExch(Prem) over 77.5@2.10</td>
+      <td class="leg">LuckyExch no 81@2.20</td>
+      <td class="num">+744</td>
+    </tr><tr>
+      <td class="num">18:51:43</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.02%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 91.5@1.91</td>
+      <td class="leg">TomExch no 92@2.10</td>
+      <td class="num">+2</td>
+    </tr><tr>
+      <td class="num">18:54:53</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.46%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 42.5 run</td>
+      <td class="leg">SkyExch(Prem) over 42.5@2.06</td>
+      <td class="leg">TomExch no 44@2.00</td>
+      <td class="num">+148</td>
+    </tr><tr>
+      <td class="num">18:54:56</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.10%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">20 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 90.5@1.95</td>
+      <td class="leg">TomExch no 91@2.10</td>
+      <td class="num">+111</td>
+    </tr><tr>
+      <td class="num">18:58:48</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 46.5 run</td>
+      <td class="leg">SkyExch(Prem) over 46.5@2.02</td>
+      <td class="leg">TomExch no 48@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">18:59:54</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.86%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">21 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.90</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+86</td>
+    </tr><tr>
+      <td class="num">19:00:48</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.13%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">21 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.91</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+115</td>
+    </tr><tr>
+      <td class="num">19:02:48</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.41%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">21 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.92</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+143</td>
+    </tr><tr>
+      <td class="num">19:03:03</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+6.14%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">tanzid hasan run fours 7.5</td>
+      <td class="leg">SkyExch(Prem) over 7.5@2.28</td>
+      <td class="leg">TomExch no 8@2.00</td>
+      <td class="num">+654</td>
+    </tr><tr>
+      <td class="num">19:03:15</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.98%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 51.5 run</td>
+      <td class="leg">SkyExch(Prem) over 51.5@2.04</td>
+      <td class="leg">SkyExch no 52@2.00</td>
+      <td class="num">+99</td>
+    </tr><tr>
+      <td class="num">19:03:18</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.36%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 51.5 run</td>
+      <td class="leg">SkyExch(Prem) over 51.5@2.04</td>
+      <td class="leg">LuckyExch no 54@2.10</td>
+      <td class="num">+348</td>
+    </tr><tr>
+      <td class="num">19:04:03</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+3.84%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hasan 69.5 run</td>
+      <td class="leg">SkyExch(Prem) over 69.5@2.06</td>
+      <td class="leg">LuckyExch no 72@2.10</td>
+      <td class="num">+399</td>
+    </tr><tr>
+      <td class="num">19:04:12</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.94%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">22 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.94</td>
+      <td class="leg">TomExch no 5@2.15</td>
+      <td class="num">+198</td>
+    </tr><tr>
+      <td class="num">19:08:21</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+1.67%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">22 over</td>
+      <td class="leg">SkyExch(Prem) over 4.5@1.93</td>
+      <td class="leg">SkyExch no 5@2.15</td>
+      <td class="num">+170</td>
+    </tr><tr>
+      <td class="num">19:11:18</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.02%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">25 over bangladesh</td>
+      <td class="leg">SkyExch(Prem) over 114.5@1.91</td>
+      <td class="leg">TomExch no 115@2.10</td>
+      <td class="num">+2</td>
+    </tr><tr>
+      <td class="num">19:12:18</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 53.5 run</td>
+      <td class="leg">SkyExch(Prem) over 53.5@2.02</td>
+      <td class="leg">SkyExch no 54@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">19:18:10</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.98%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hridoy 52.5 run</td>
+      <td class="leg">SkyExch(Prem) over 52.5@2.04</td>
+      <td class="leg">TomExch no 55@2.00</td>
+      <td class="num">+99</td>
+    </tr><tr>
+      <td class="num">19:18:52</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+6.47%</td>
+      <td><span class="chip chip-middle">middle</span></td>
+      <td class="mkt">hasan 87.5 run</td>
+      <td class="leg">SkyExch(Prem) over 87.5@2.08</td>
+      <td class="leg">LuckyExch no 91@2.20</td>
+      <td class="num">+692</td>
+    </tr><tr>
+      <td class="num">19:21:10</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+4.30%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hasan 83.5 run</td>
+      <td class="leg">SkyExch(Prem) over 83.5@2.08</td>
+      <td class="leg">TomExch no 84@2.10</td>
+      <td class="num">+450</td>
+    </tr><tr>
+      <td class="num">19:22:37</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+0.50%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 64.5 run</td>
+      <td class="leg">SkyExch(Prem) over 64.5@2.02</td>
+      <td class="leg">SkyExch no 65@2.00</td>
+      <td class="num">+50</td>
+    </tr><tr>
+      <td class="num">19:23:31</td>
+      <td class="mtag">ZIM</td>
+      <td class="num edge pos">+2.88%</td>
+      <td><span class="chip chip-arb">arb</span></td>
+      <td class="mkt">hridoy 64.5 run</td>
+      <td class="leg">SkyExch(Prem) over 64.5@2.02</td>
+      <td class="leg">SkyExch no 65@2.10</td>
+      <td class="num">+296</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Value bets (model-based) <span class="count">1</span></h2>
+    <p class="lead">Directional player-runs leans from the simulator, settled against the final scorecard.
+    These are <b>prediction</b>-based (not price-locked) and, as recorded here, did not beat the market.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Player</th><th>Side</th><th>Line</th><th>Sim median</th>
+          <th>Sim P(under)</th><th>Actual</th><th>Result</th></tr></thead>
+        <tbody><tr>
+      <td class="num">23:01:02</td>
+      <td>PD Salt</td>
+      <td><b>LAY</b></td>
+      <td class="num">64.5</td>
+      <td class="num">19.0</td>
+      <td class="num">0.868</td>
+      <td class="num">70</td>
+      <td><span class="pill pill-lost">LOST</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Provenance.</b> Odds captured live from Peach, SkyExch, SkyExch(Prem), TomExch and LuckyExch via the
+    project's scraper; arbs detected by the aligned Premium↔session matcher with a line-scale guard; only in-play
+    (match-started) opportunities with edge &gt; 0 are logged. Every cashable arb carries a timestamped market-state
+    dump for line-by-line verification.</p>
+    <p class="dim">Figures are modelled locked profit assuming both legs fill at the quoted odds; real returns are
+    net of exchange commission and subject to execution (a leg moving before the second is placed breaks the lock).
+    Directional in nature, not financial advice.</p>
+  </footer>
+</div>

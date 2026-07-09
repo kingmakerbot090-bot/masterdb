@@ -1,0 +1,2 @@
+ts,settled_rows,coverage_pct,lay_all_covered_pct,oos_rows,baseline_brier,model_brier,brier_improve,best_tau,best_tau_winrate_pct,best_tau_n,price_history_lines
+2026-07-07 18:40,7373,70.0,51.6,4517,0.2501,0.252,-0.0019,0.5,50.1,2485,472

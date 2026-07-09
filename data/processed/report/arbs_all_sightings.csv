@@ -1,0 +1,74 @@
+time,match,market,kind,edge_pct,prem_book,prem_side,prem_line,prem_odds,sess_book,sess_side,sess_line,sess_rate,sess_odds,stake_prem_10k,stake_sess_10k,lock_profit_10k,profit_pct,market_dump
+2026-07-07 22:50:37,England v India,11 over,arb,1.67,SkyExch(Prem),over,8.5,1.93,SkyExch,no,9.0,115.0,2.15,5269.61,4730.39,170.34,1.7,
+2026-07-07 22:50:49,England v India,11 over,arb,0.01,SkyExch(Prem),over,8.5,1.87,SkyExch,no,9.0,115.0,2.15,5348.26,4651.74,1.24,0.01,
+2026-07-07 22:50:59,England v India,salt 47.5 run,middle,7.74,SkyExch(Prem),over,47.5,2.24,Peach,no,49.0,110.0,2.1,4838.71,5161.29,838.71,8.39,
+2026-07-07 22:50:59,England v India,salt 47.5 run,middle,7.74,SkyExch(Prem),over,47.5,2.24,TomExch,no,49.0,110.0,2.1,4838.71,5161.29,838.71,8.39,
+2026-07-07 22:51:24,England v India,salt 52.5 run,arb,6.51,SkyExch(Prem),over,52.5,2.18,Peach,no,53.0,110.0,2.1,4906.54,5093.46,696.26,6.96,
+2026-07-07 22:51:30,England v India,salt 52.5 run,arb,6.51,SkyExch(Prem),over,52.5,2.18,TomExch,no,53.0,110.0,2.1,4906.54,5093.46,696.26,6.96,
+2026-07-07 22:51:58,England v India,salt 52.5 run,arb,6.51,SkyExch(Prem),over,52.5,2.18,SkyExch,no,53.0,110.0,2.1,4906.54,5093.46,696.26,6.96,
+2026-07-07 22:59:04,England v India,bethell 22.5 run,middle,1.5,SkyExch(Prem),under,22.5,2.18,Peach,yes,21.0,90.0,1.9,4656.86,5343.14,151.96,1.52,arb_dumps/1783445344_796.json
+2026-07-07 22:59:14,England v India,bethell 22.5 run,middle,4.13,SkyExch(Prem),under,22.5,2.18,Peach,yes,21.0,100.0,2.0,4784.69,5215.31,430.62,4.31,arb_dumps/1783445354_101.json
+2026-07-07 22:59:35,England v India,bethell 22.5 run,middle,4.95,SkyExch(Prem),under,22.5,2.22,Peach,yes,21.0,100.0,2.0,4739.34,5260.66,521.33,5.21,arb_dumps/1783445375_903.json
+2026-07-07 23:00:23,England v India,bethell 22.5 run,middle,6.17,SkyExch(Prem),under,22.5,2.22,Peach,yes,21.0,105.0,2.05,4800.94,5199.06,658.08,6.58,arb_dumps/1783445423_783.json
+2026-07-07 23:04:01,England v India,england total 190.5,middle,5.36,SkyExch(Prem),over,190.5,2.24,TomExch,no,192.0,100.0,2.0,4716.98,5283.02,566.04,5.66,arb_dumps/1783445641_106.json
+2026-07-07 23:04:01,England v India,14 over,arb,1.36,SkyExch(Prem),over,7.5,1.96,Peach,no,8.0,110.0,2.1,5172.41,4827.59,137.93,1.38,arb_dumps/1783445641_106.json
+2026-07-07 23:04:10,England v India,14 over,arb,2.47,SkyExch(Prem),over,7.5,1.96,TomExch,no,8.0,115.0,2.15,5231.14,4768.86,253.04,2.53,arb_dumps/1783445650_198.json
+2026-07-07 23:04:22,England v India,14 over,arb,1.41,SkyExch(Prem),over,7.5,1.92,TomExch,no,8.0,115.0,2.15,5282.56,4717.44,142.51,1.43,arb_dumps/1783445662_278.json
+2026-07-07 23:04:22,England v India,14 over,arb,0.3,SkyExch(Prem),over,7.5,1.92,Peach,no,8.0,110.0,2.1,5223.88,4776.12,29.85,0.3,arb_dumps/1783445662_278.json
+2026-07-07 23:04:25,England v India,14 over,arb,1.41,SkyExch(Prem),over,7.5,1.92,SkyExch,no,8.0,115.0,2.15,5282.56,4717.44,142.51,1.43,arb_dumps/1783445665_315.json
+2026-07-07 23:05:59,England v India,england total 190.5,arb,5.36,SkyExch(Prem),over,190.5,2.24,Peach,no,191.0,100.0,2.0,4716.98,5283.02,566.04,5.66,arb_dumps/1783445759_260.json
+2026-07-07 23:07:21,England v India,salt 65.5 run,arb,7.34,SkyExch(Prem),over,65.5,2.22,SkyExch,no,66.0,110.0,2.1,4861.11,5138.89,791.67,7.92,arb_dumps/1783445841_249.json
+2026-07-07 23:10:05,England v India,curran 22.5 run,middle,6.93,SkyExch(Prem),over,22.5,2.2,Peach,no,24.0,110.0,2.1,4883.72,5116.28,744.19,7.44,arb_dumps/1783446005_700.json
+2026-07-07 23:10:05,England v India,curran 22.5 run,arb,6.93,SkyExch(Prem),over,22.5,2.2,SkyExch,no,23.0,110.0,2.1,4883.72,5116.28,744.19,7.44,arb_dumps/1783446005_700.json
+2026-07-07 23:12:52,England v India,16 over,arb,1.94,SkyExch(Prem),over,9.5,1.94,TomExch,no,10.0,115.0,2.15,5256.72,4743.28,198.04,1.98,arb_dumps/1783446172_746.json
+2026-07-07 23:13:20,England v India,16 over,arb,1.67,SkyExch(Prem),over,9.5,1.93,TomExch,no,10.0,115.0,2.15,5269.61,4730.39,170.34,1.7,arb_dumps/1783446200_172.json
+2026-07-07 23:24:26,England v India,england total 195.5,arb,6.14,SkyExch(Prem),over,195.5,2.28,Peach,no,196.0,100.0,2.0,4672.9,5327.1,654.21,6.54,arb_dumps/1783446866_135.json
+2026-07-07 23:24:26,England v India,england total 195.5,middle,6.14,SkyExch(Prem),over,195.5,2.28,SkyExch,no,197.0,100.0,2.0,4672.9,5327.1,654.21,6.54,arb_dumps/1783446866_135.json
+2026-07-07 23:24:26,England v India,england total 195.5,arb,6.14,SkyExch(Prem),over,195.5,2.28,TomExch,no,196.0,100.0,2.0,4672.9,5327.1,654.21,6.54,arb_dumps/1783446866_135.json
+2026-07-07 23:24:38,England v India,england total 195.5,middle,6.14,SkyExch(Prem),over,195.5,2.28,Peach,no,201.0,100.0,2.0,4672.9,5327.1,654.21,6.54,arb_dumps/1783446878_227.json
+2026-07-07 23:25:08,England v India,18 over,arb,0.58,SkyExch(Prem),over,10.5,1.89,TomExch,no,11.0,115.0,2.15,5321.78,4678.22,58.17,0.58,arb_dumps/1783446908_461.json
+2026-07-07 23:25:08,England v India,18 over,arb,0.58,SkyExch(Prem),over,10.5,1.89,SkyExch,no,11.0,115.0,2.15,5321.78,4678.22,58.17,0.58,arb_dumps/1783446908_461.json
+2026-07-07 23:25:50,England v India,england total 204.5,arb,7.63,SkyExch(Prem),over,204.5,2.36,Peach,no,205.0,100.0,2.0,4587.16,5412.84,825.69,8.26,arb_dumps/1783446950_734.json
+2026-07-07 23:25:50,England v India,19 over,arb,1.94,SkyExch(Prem),over,11.5,1.94,TomExch,no,12.0,115.0,2.15,5256.72,4743.28,198.04,1.98,arb_dumps/1783446950_734.json
+2026-07-07 23:25:53,England v India,england total 204.5,arb,10.01,SkyExch(Prem),over,204.5,2.36,Peach,no,205.0,110.0,2.1,4708.52,5291.48,1112.11,11.12,arb_dumps/1783446953_804.json
+2026-07-07 23:25:53,England v India,england total 204.5,arb,10.01,SkyExch(Prem),over,204.5,2.36,TomExch,no,205.0,110.0,2.1,4708.52,5291.48,1112.11,11.12,arb_dumps/1783446953_804.json
+2026-07-07 23:25:59,England v India,19 over,arb,0.83,SkyExch(Prem),over,11.5,1.94,Peach,no,12.0,110.0,2.1,5198.02,4801.98,84.16,0.84,arb_dumps/1783446959_887.json
+2026-07-07 23:26:02,England v India,19 over,arb,1.13,SkyExch(Prem),over,11.5,1.91,TomExch,no,12.0,115.0,2.15,5295.57,4704.43,114.53,1.15,arb_dumps/1783446962_926.json
+2026-07-07 23:26:02,England v India,19 over,arb,0.02,SkyExch(Prem),over,11.5,1.91,Peach,no,12.0,110.0,2.1,5236.91,4763.09,2.49,0.02,arb_dumps/1783446962_926.json
+2026-07-07 23:26:48,England v India,england total 205.5,middle,4.55,SkyExch(Prem),over,205.5,2.2,Peach,no,207.0,100.0,2.0,4761.9,5238.1,476.19,4.76,arb_dumps/1783447008_601.json
+2026-07-07 23:27:37,England v India,england total 206.5,arb,12.96,SkyExch(Prem),over,206.5,2.7,SkyExch,no,207.0,100.0,2.0,4255.32,5744.68,1489.36,14.89,arb_dumps/1783447057_862.json
+2026-07-07 23:28:14,England v India,19 over,arb,1.13,SkyExch(Prem),over,12.5,1.91,SkyExch,no,13.0,115.0,2.15,5295.57,4704.43,114.53,1.15,arb_dumps/1783447094_033.json
+2026-07-07 23:28:50,England v India,19 over,arb,1.94,SkyExch(Prem),over,12.5,1.94,SkyExch,no,13.0,115.0,2.15,5256.72,4743.28,198.04,1.98,arb_dumps/1783447130_225.json
+2026-07-07 23:29:05,England v India,19 over,arb,0.86,SkyExch(Prem),over,12.5,1.9,SkyExch,no,13.0,115.0,2.15,5308.64,4691.36,86.42,0.86,arb_dumps/1783447145_361.json
+2026-07-07 23:30:02,England v India,19 over,arb,0.01,SkyExch(Prem),over,12.5,1.87,SkyExch,no,13.0,115.0,2.15,5348.26,4651.74,1.24,0.01,arb_dumps/1783447202_586.json
+2026-07-07 23:32:26,England v India,20 over,arb,0.01,SkyExch(Prem),over,12.5,1.87,TomExch,no,13.0,115.0,2.15,5348.26,4651.74,1.24,0.01,arb_dumps/1783447346_993.json
+2026-07-07 23:33:12,England v India,20 over,arb,0.58,SkyExch(Prem),over,12.5,1.89,SkyExch,no,13.0,115.0,2.15,5321.78,4678.22,58.17,0.58,arb_dumps/1783447392_299.json
+2026-07-07 23:33:30,England v India,20 over,arb,0.01,SkyExch(Prem),over,12.5,1.87,SkyExch,no,13.0,115.0,2.15,5348.26,4651.74,1.24,0.01,arb_dumps/1783447410_371.json
+2026-07-08 00:12:04,England v India,iyer 31.5 run,arb,1.92,SkyExch(Prem),over,31.5,2.08,TomExch,no,32.0,100.0,2.0,4901.96,5098.04,196.08,1.96,arb_dumps/1783449724_137.json
+2026-07-08 00:12:07,England v India,6 over ind,middle,7.63,SkyExch(Prem),under,60.5,2.36,SkyExch,yes,58.0,100.0,2.0,4587.16,5412.84,825.69,8.26,arb_dumps/1783449727_149.json
+2026-07-08 00:12:07,England v India,iyer 30.5 run,arb,4.3,SkyExch(Prem),over,30.5,2.08,Peach,no,31.0,110.0,2.1,5023.92,4976.08,449.76,4.5,arb_dumps/1783449727_149.json
+2026-07-08 00:12:07,England v India,iyer 30.5 run,middle,1.92,SkyExch(Prem),over,30.5,2.08,TomExch,no,32.0,100.0,2.0,4901.96,5098.04,196.08,1.96,arb_dumps/1783449727_149.json
+2026-07-08 00:12:54,England v India,kishan 31.5 run,arb,7.38,SkyExch(Prem),over,31.5,2.12,TomExch,no,32.0,120.0,2.2,5092.59,4907.41,796.3,7.96,arb_dumps/1783449774_111.json
+2026-07-08 00:12:57,England v India,kishan 31.5 run,arb,5.21,SkyExch(Prem),over,31.5,2.12,Peach,no,32.0,110.0,2.1,4976.3,5023.7,549.76,5.5,arb_dumps/1783449777_130.json
+2026-07-08 00:13:36,England v India,iyer 31.5 run,arb,4.3,SkyExch(Prem),over,31.5,2.08,Peach,no,32.0,110.0,2.1,5023.92,4976.08,449.76,4.5,arb_dumps/1783449816_254.json
+2026-07-08 00:13:36,England v India,iyer 31.5 run,middle,1.92,SkyExch(Prem),over,31.5,2.08,TomExch,no,33.0,100.0,2.0,4901.96,5098.04,196.08,1.96,arb_dumps/1783449816_254.json
+2026-07-08 00:14:39,England v India,kishan 36.5 run,middle,7.38,SkyExch(Prem),over,36.5,2.12,TomExch,no,38.0,120.0,2.2,5092.59,4907.41,796.3,7.96,arb_dumps/1783449879_469.json
+2026-07-08 00:14:39,England v India,kishan 36.5 run,middle,5.21,SkyExch(Prem),over,36.5,2.12,Peach,no,38.0,110.0,2.1,4976.3,5023.7,549.76,5.5,arb_dumps/1783449879_469.json
+2026-07-08 00:14:48,England v India,kishan 35.5 run,middle,6.93,SkyExch(Prem),over,35.5,2.1,TomExch,no,37.0,120.0,2.2,5116.28,4883.72,744.19,7.44,arb_dumps/1783449888_760.json
+2026-07-08 00:15:50,England v India,5 over,arb,1.13,SkyExch(Prem),over,9.5,1.91,SkyExch,no,10.0,115.0,2.15,5295.57,4704.43,114.53,1.15,arb_dumps/1783449950_063.json
+2026-07-08 00:21:59,England v India,axar patel total fours 2.5,middle,1.92,SkyExch(Prem),under,2.5,2.08,Peach,yes,1.5,100.0,2.0,4901.96,5098.04,196.08,1.96,arb_dumps/1783450319_072.json
+2026-07-08 00:22:33,England v India,patel 29.5 run,arb,6.93,SkyExch(Prem),over,29.5,2.2,Peach,no,30.0,110.0,2.1,4883.72,5116.28,744.19,7.44,arb_dumps/1783450353_431.json
+2026-07-08 00:22:54,England v India,patel 29.5 run,arb,6.93,SkyExch(Prem),over,29.5,2.2,TomExch,no,30.0,110.0,2.1,4883.72,5116.28,744.19,7.44,arb_dumps/1783450374_827.json
+2026-07-08 00:23:04,England v India,axar patel total fours 2.5,middle,0.5,SkyExch(Prem),under,2.5,2.02,Peach,yes,1.4,100.0,2.0,4975.12,5024.88,49.75,0.5,arb_dumps/1783450384_006.json
+2026-07-08 00:28:40,England v India,rana 13.5 run,middle,1.88,SkyExch(Prem),over,13.5,1.83,TomExch,no,15.0,130.0,2.3,5569.01,4430.99,191.28,1.91,arb_dumps/1783450720_564.json
+2026-07-08 00:29:04,England v India,rana 18.5 run,arb,10.71,SkyExch(Prem),over,18.5,2.4,Peach,no,19.0,110.0,2.1,4666.67,5333.33,1200.0,12.0,arb_dumps/1783450744_781.json
+2026-07-08 00:29:07,England v India,rana 17.5 run,middle,9.65,SkyExch(Prem),over,17.5,2.34,Peach,no,19.0,110.0,2.1,4729.73,5270.27,1067.57,10.68,arb_dumps/1783450747_828.json
+2026-07-08 00:29:07,England v India,rana 17.5 run,arb,9.65,SkyExch(Prem),over,17.5,2.34,TomExch,no,18.0,110.0,2.1,4729.73,5270.27,1067.57,10.68,arb_dumps/1783450747_828.json
+2026-07-08 00:29:13,England v India,rana 17.5 run,middle,11.81,SkyExch(Prem),over,17.5,2.34,Peach,no,19.0,120.0,2.2,4845.81,5154.19,1339.21,13.39,arb_dumps/1783450753_948.json
+2026-07-08 00:29:32,England v India,rana 18.5 run,arb,10.71,SkyExch(Prem),over,18.5,2.4,TomExch,no,19.0,110.0,2.1,4666.67,5333.33,1200.0,12.0,arb_dumps/1783450772_386.json
+2026-07-08 00:30:59,England v India,10 over ind,arb,1.5,SkyExch(Prem),under,83.5,2.18,TomExch,yes,83.0,90.0,1.9,4656.86,5343.14,151.96,1.52,arb_dumps/1783450859_632.json
+2026-07-08 00:31:17,England v India,10 over ind,arb,1.5,SkyExch(Prem),under,83.5,2.18,SkyExch,yes,83.0,90.0,1.9,4656.86,5343.14,151.96,1.52,arb_dumps/1783450877_676.json
+2026-07-08 00:31:23,England v India,9 over,arb,0.86,SkyExch(Prem),over,7.5,1.9,TomExch,no,8.0,115.0,2.15,5308.64,4691.36,86.42,0.86,arb_dumps/1783450883_695.json
+2026-07-08 00:36:09,England v India,dube 17.5 run,middle,0.2,SkyExch(Prem),under,17.5,2.12,SkyExch,yes,16.0,90.0,1.9,4726.37,5273.63,19.9,0.2,arb_dumps/1783451169_685.json
+2026-07-08 00:41:05,England v India,10 over,arb,4.55,SkyExch(Prem),over,6.5,2.2,SkyExch,no,7.0,100.0,2.0,4761.9,5238.1,476.19,4.76,arb_dumps/1783451465_505.json
+2026-07-08 00:42:35,England v India,10 over,arb,6.52,SkyExch(Prem),over,6.5,2.3,SkyExch,no,7.0,100.0,2.0,4651.16,5348.84,697.67,6.98,arb_dumps/1783451555_737.json

@@ -32,16 +32,36 @@ Get-Content 'apps\odds_dashboard\live_dashboard.log' -Wait -Tail 5 | Select-Stri
 
 | Symptom | What it is | What to do |
 |---|---|---|
-| `Home WAF-flagged (403)` / `WAF cooldown Ns` | Cloudflare rate rule. Follows your **IP**, not the origin. | **Nothing.** It self-recovers. Every request you make extends it. |
+| `Home WAF-flagged (403)` / `WAF cooldown Ns` | Cloudflare rate rule on **that origin**. | Check the other origin (below). If both are blocked: **nothing** — it self-recovers, and every request extends it. |
 | `opening tab...` forever, no other log lines | Wedged CDP. A hang, not a failure. | `peach_restart.ps1` (bounded by timeouts since `93230ef`, but a clean restart is faster) |
 | `Page drifted to /home` | SPA re-routed. | Nothing; `_setup_page` re-navigates on the next tick. |
 | `book_age` absent, no `[Peach]` lines at all | Scraper task never started (no keep-alive session). | `ops\stack.ps1` — it opens the tab. |
 
 ### 1. WAF cooldown — the one that bit hardest
 
-Peach's WAF returns `403` on `/game-details/*` (and eventually on `/home`) once its rate rule
-trips. **The block follows the IP.** On 2026-07-10 `peachexch.com` and its white label
-`allpanelexch9.co` 403'd together, so switching origins does not rescue you.
+Peach's WAF returns `403` on `/game-details/*` (and eventually on `/home`) once its rate rule trips.
+
+**The block is PER-ORIGIN, not per-IP.** Measured 2026-07-10 15:56 through the *same* real Chrome,
+seconds apart:
+
+```
+https://allpanelexch9.co  ->  HTTP 403, title "403 | WAF Block"
+https://peachexch.com     ->  HTTP 200, login form present
+```
+
+So **when one origin is blocked, switch to the other** — point `config.PEACH_BASE_URL` at it and
+restart. Each origin needs its own account (`PEACH_CREDS`). Only wait a cooldown out when *both*
+are blocked. The persisted cooldown is origin-scoped: a block on one never throttles the other.
+
+(Around 01:00 that same night both origins 403'd at once, which made the block *look* IP-wide. It
+was a coincidence, and the earlier version of this file generalised from those two data points.)
+
+**Never let a fingerprinted browser touch Peach.** `_run_site`'s old "last resort" fell back to
+`launch_persistent_context` when `spawn_cdp_chrome()` timed out. That context carries the
+automation markers Cloudflare scores on, so its first request to `/home` returned 403 and *set* a
+cooldown. It traded "no data for 30s" for "no data for 10+ minutes, plus a flagged origin". Peach
+now retries the CDP spawn instead, and the spawn opens `about:blank` (not `BASE_URL`) while a
+cooldown is live, so it cannot refresh the rate rule behind the tab-open gate's back.
 
 The cooldown is now **persisted** to `state\peach_waf_cooldown.json` and honoured by every
 process. Before this, the 600s backoff lived in a local variable inside `_run_site`, so it died

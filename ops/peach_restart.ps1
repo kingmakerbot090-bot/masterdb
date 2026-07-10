@@ -49,10 +49,24 @@ function Get-Procs([string]$exe, [string]$needle) {
         Where-Object { $_.Name -eq $exe -and $_.CommandLine -like "*$needle*" })
 }
 
+function Current-Origin {
+    # Whatever config.py points PEACH_BASE_URL at right now.
+    $cfg = Join-Path $REPO "apps\odds_dashboard\config.py"
+    $m = Select-String -Path $cfg -Pattern '^\s*PEACH_BASE_URL\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if ($m) { return $m.Matches[0].Groups[1].Value }
+    return ""
+}
+
 function Cooldown-Remaining {
+    # The WAF block is PER-ORIGIN, not per-IP (measured 2026-07-10: allpanelexch9.co 403 while
+    # peachexch.com returned 200, same browser, seconds apart). A cooldown recorded against a
+    # DIFFERENT origin says nothing about the one we are now pointed at, and honouring it would
+    # refuse to restart a perfectly healthy site.
     if (-not (Test-Path $COOLDOWN)) { return 0 }
     try {
         $j = Get-Content $COOLDOWN -Raw | ConvertFrom-Json
+        $origin = Current-Origin
+        if ($j.origin -and $origin -and $j.origin -ne $origin) { return 0 }
         $epoch = [int][double]::Parse(((Get-Date).ToUniversalTime() - (Get-Date "1970-01-01")).TotalSeconds)
         $left = [int]($j.until - $epoch)
         if ($left -lt 0) { return 0 }

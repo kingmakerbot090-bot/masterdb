@@ -23,7 +23,7 @@
 $ErrorActionPreference = "SilentlyContinue"
 
 # ---- config (edit paths if the repo/pythons move) --------------------------
-$REPO    = "C:\Users\Kanav Chopra\cricket"
+$REPO    = "C:\Users\Kanav Chopra\cricketantigravity"
 $ODDS    = Join-Path $REPO "apps\odds_dashboard"
 $EDGE    = Join-Path $REPO "apps\edge_dashboard"
 $ODDS_PY = Join-Path $ODDS ".venv\Scripts\python.exe"

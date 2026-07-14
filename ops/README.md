@@ -60,8 +60,8 @@ window.
 
 ```powershell
 $ps = "powershell.exe"
-$stack  = '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\Kanav Chopra\cricket\ops\stack.ps1"'
-$retest = '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\Kanav Chopra\cricket\ops\retest.ps1"'
+$stack  = '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\Kanav Chopra\cricketantigravity\ops\stack.ps1"'
+$retest = '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\Kanav Chopra\cricketantigravity\ops\retest.ps1"'
 
 # stack: at logon, then every 5 minutes (start + watchdog)
 $t1 = New-ScheduledTaskTrigger -AtLogOn

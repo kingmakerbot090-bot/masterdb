@@ -37,25 +37,53 @@ class Engine:
             self._bowl_eff[(name, phase)] = row.values / (self.base.loc[phase].values + EPS)
         self._ones = np.ones(len(OUTCOMES))
 
-    def ball_probs(self, batter, bowler, phase):
+        # Resolve and load venue factors if available
+        try:
+            from cricketlib.paths import PROCESSED
+            venue_csv = PROCESSED / "sim_ratings" / "venue_factors.csv"
+        except Exception:
+            import os
+            from pathlib import Path
+            here = Path(__file__).resolve().parent
+            venue_csv = here.parent.parent / "data" / "processed" / "sim_ratings" / "venue_factors.csv"
+
+        self.venue_factors = {}
+        if venue_csv.exists():
+            vf_df = pd.read_csv(venue_csv)
+            self.venue_factors = {str(k).lower(): float(v) for k, v in zip(vf_df["venue"], vf_df["factor"])}
+
+    def ball_probs(self, batter, bowler, phase, venue_factor=1.0):
         p = self.base.loc[phase].values.copy()
         p *= self._bat_eff.get((batter, phase), self._ones)
         p *= self._bowl_eff.get((bowler, phase), self._ones)
+        
+        if venue_factor != 1.0:
+            # Scale boundary probabilities (4 and 6 runs are elements [4] and [5] in OUTCOMES)
+            p[4] *= venue_factor
+            p[5] *= venue_factor
+            # Scale dot and wicket probabilities inversely to keep total runs scaled properly
+            p[0] /= venue_factor
+            p[6] /= venue_factor
+            
         return p / p.sum()
 
     # ------------------------------------------------------------------ #
-    def sim_innings(self, batting_xi, bowling_attack, rng, target=None):
+    def sim_innings(self, batting_xi, bowling_attack, rng, target=None, venue_factor=1.0, chase_bias=1.0):
         """batting_xi: 11 names in order. bowling_attack: 5 names (4 overs each,
         listed weakest-first so the last names bowl the death overs)."""
         # simple rotation: overs 0..19 assigned so attack[-1], attack[-2] share death
         over_bowler = self._bowling_plan(bowling_attack)
         runs, wkts = 0, 0
         striker, non_striker, next_bat = 0, 1, 2
+        
+        # Apply chase bias if chasing
+        inns_venue_factor = venue_factor * chase_bias if target is not None else venue_factor
+        
         for over in range(20):
             phase = PHASE_OF_OVER[over]
             bowler = over_bowler[over]
             for _ in range(6):                       # ignore wides/no-balls
-                probs = self.ball_probs(batting_xi[striker], bowler, phase)
+                probs = self.ball_probs(batting_xi[striker], bowler, phase, venue_factor=inns_venue_factor)
                 out = rng.choice(7, p=probs)
                 if OUTCOMES[out] == "W":
                     wkts += 1
@@ -83,15 +111,29 @@ class Engine:
                 d, e, d, e, c][0:20]       # death (d,e = death bowlers)
 
     # ------------------------------------------------------------------ #
-    def sim_match(self, team1, team2, n=5000, seed=42):
+    def sim_match(self, team1, team2, n=5000, seed=42, venue=None, toss_winner=None, elected=None):
         """team = dict(name=..., xi=[11 batters in order], attack=[5 bowlers]).
-        Team1 bats first. Returns win prob for each team + score distributions."""
+        Team1 bats first. Returns win prob for each team + score distributions.
+        Applies venue factors and toss/chase adjustments if provided."""
+        # Resolve venue factor
+        venue_factor = 1.0
+        if venue:
+            venue_factor = self.venue_factors.get(venue.lower(), 1.0)
+            
+        # Determine chase bias (e.g. evening match dew advantage for team batting second)
+        chase_bias = 1.0
+        if toss_winner and elected:
+            # Let's say if a team wins the toss and elects to bowl, they bat second (chase).
+            # Chasing has a slight structural advantage if there is dew, let's model a 3% boost (1.03)
+            if elected.lower() in ("bowl", "field"):
+                chase_bias = 1.03
+                
         rng = np.random.default_rng(seed)
         w1 = w2 = ties = 0
         first_scores, margins = [], []
         for _ in range(n):
-            s1, _ = self.sim_innings(team1["xi"], team2["attack"], rng)
-            s2, _ = self.sim_innings(team2["xi"], team1["attack"], rng, target=s1)
+            s1, _ = self.sim_innings(team1["xi"], team2["attack"], rng, venue_factor=venue_factor)
+            s2, _ = self.sim_innings(team2["xi"], team1["attack"], rng, target=s1, venue_factor=venue_factor, chase_bias=chase_bias)
             first_scores.append(s1)
             if s2 > s1:   w2 += 1
             elif s2 < s1: w1 += 1
@@ -99,6 +141,8 @@ class Engine:
         return {
             "p1": w1 / n, "p2": w2 / n, "p_tie": ties / n,
             "first_innings_scores": np.array(first_scores),
+            "venue_factor_applied": venue_factor,
+            "chase_bias_applied": chase_bias
         }
 
 

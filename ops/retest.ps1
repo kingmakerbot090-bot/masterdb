@@ -3,7 +3,7 @@
 # data/processed/metrics_history.csv. Schedule it nightly (or weekly). Idempotent.
 
 $ErrorActionPreference = "SilentlyContinue"
-$REPO   = "C:\Users\Kanav Chopra\cricket"
+$REPO   = "C:\Users\Kanav Chopra\cricketantigravity"
 $BT     = Join-Path $REPO "apps\edge_dashboard\backtest"
 $SYS_PY = "C:\Python314\python.exe"
 $LOGDIR = Join-Path $REPO "ops\logs"

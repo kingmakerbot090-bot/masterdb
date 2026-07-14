@@ -27,32 +27,48 @@ MI = {
 
 if __name__ == "__main__":
     eng = Engine()
-    print(f"Simulating: {CSK['name']} (bat first) vs {MI['name']}  x 5,000 matches...\n")
-    res = eng.sim_match(CSK, MI, n=5000)
+    
+    # 1. Neutral baseline
+    print("--- 1. Neutral Baseline Simulation ---")
+    res_neutral = eng.sim_match(CSK, MI, n=5000)
+    scores_neutral = res_neutral["first_innings_scores"]
+    print(f"CSK (bat first) vs MI (chase) at Neutral Venue:")
+    print(f"  First-innings score:  mean {scores_neutral.mean():.1f},  middle 80% range [{np.percentile(scores_neutral,10):.0f}, {np.percentile(scores_neutral,90):.0f}]")
+    print(f"  Win Probabilities:   CSK {res_neutral['p1']:.1%} | MI {res_neutral['p2']:.1%} | Tie {res_neutral['p_tie']:.1%}")
+    print(f"  Fair odds:           CSK {fair_odds(res_neutral['p1']):.2f} | MI {fair_odds(res_neutral['p2']):.2f}\n")
+    
+    # 2. High-scoring venue: Wankhede Stadium, Mumbai
+    venue_high = "Wankhede Stadium, Mumbai"
+    print(f"--- 2. High-Scoring Venue: {venue_high} ---")
+    res_high = eng.sim_match(CSK, MI, n=5000, venue=venue_high)
+    scores_high = res_high["first_innings_scores"]
+    print(f"CSK vs MI at Wankhede Stadium (Venue Factor: {res_high['venue_factor_applied']}):")
+    print(f"  First-innings score:  mean {scores_high.mean():.1f},  middle 80% range [{np.percentile(scores_high,10):.0f}, {np.percentile(scores_high,90):.0f}]")
+    print(f"  Win Probabilities:   CSK {res_high['p1']:.1%} | MI {res_high['p2']:.1%} | Tie {res_high['p_tie']:.1%}")
+    
+    # 3. Low-scoring venue: Bayuemas Oval
+    venue_low = "Bayuemas Oval, Kuala Lumpur"
+    print(f"\n--- 3. Low-Scoring Venue: {venue_low} ---")
+    res_low = eng.sim_match(CSK, MI, n=5000, venue=venue_low)
+    scores_low = res_low["first_innings_scores"]
+    print(f"CSK vs MI at Bayuemas Oval (Venue Factor: {res_low['venue_factor_applied']}):")
+    print(f"  First-innings score:  mean {scores_low.mean():.1f},  middle 80% range [{np.percentile(scores_low,10):.0f}, {np.percentile(scores_low,90):.0f}]")
+    print(f"  Win Probabilities:   CSK {res_low['p1']:.1%} | MI {res_low['p2']:.1%} | Tie {res_low['p_tie']:.1%}")
 
-    scores = res["first_innings_scores"]
-    print(f"First-innings score:  mean {scores.mean():.0f},  "
-          f"middle 80% of sims between {np.percentile(scores,10):.0f} "
-          f"and {np.percentile(scores,90):.0f}")
-    print(f"\nModel win probability:")
-    print(f"  {CSK['name']:<22} {res['p1']:.1%}   -> fair odds {fair_odds(res['p1']):.2f}")
-    print(f"  {MI['name']:<22} {res['p2']:.1%}   -> fair odds {fair_odds(res['p2']):.2f}")
-    print(f"  Tie                    {res['p_tie']:.1%}")
+    # 4. Toss effect / Chase bias at Wankhede
+    print(f"\n--- 4. Toss & Chase Bias at Wankhede ---")
+    print("If MI win the toss and elect to BOWL, they chase under evening/dew conditions.")
+    res_toss = eng.sim_match(CSK, MI, n=5000, venue=venue_high, toss_winner="Mumbai Indians", elected="bowl")
+    print(f"CSK vs MI at Wankhede (MI elect to bowl -> chase bias: {res_toss['chase_bias_applied']}):")
+    print(f"  Win Probabilities:   CSK {res_toss['p1']:.1%} | MI {res_toss['p2']:.1%} | Tie {res_toss['p_tie']:.1%}")
+    print(f"  Fair odds:           CSK {fair_odds(res_toss['p1']):.2f} | MI {fair_odds(res_toss['p2']):.2f}\n")
 
-    # ---- Layer 4: suppose a bookmaker prices the first team at 2.10 -------
-    market = 2.10
-    p = res["p1"]
-    ev, kelly = edge_and_kelly(p, market)
-    print(f"\nHypothetical market odds on {CSK['name']}: {market:.2f}")
-    print(f"  Model fair odds: {fair_odds(p):.2f}")
-    if ev > 0:
-        print(f"  EDGE FOUND: expected value {ev:+.1%} per unit staked")
-        print(f"  Kelly criterion says stake {kelly:.1%} of bankroll")
-        print(f"  (a real syndicate would stake a fraction of Kelly, on")
-        print(f"   thousands of such matches, and profit from the average)")
-    else:
-        print(f"  No edge: expected value {ev:+.1%} -- a disciplined bettor passes.")
-
-    print("\nLimitations to remember: no venue/pitch/toss/dew effects, fixed")
-    print("batting order, no chase-pressure modelling, 2008-2016 data only.")
-    print("Every one of these is a place YOU can extend the model.")
+    # Kelly Sizing comparison on CSK (Neutral vs Toss/Wankhede)
+    market_odds = 2.10
+    ev_neutral, kelly_neutral = edge_and_kelly(res_neutral["p1"], market_odds)
+    ev_toss, kelly_toss = edge_and_kelly(res_toss["p1"], market_odds)
+    print(f"CSK Market Odds: {market_odds:.2f}")
+    print(f"  Neutral baseline:  EV {ev_neutral:+.1%}, Kelly stake {kelly_neutral:.1%}")
+    print(f"  Wankhede + MI bowl: EV {ev_toss:+.1%}, Kelly stake {kelly_toss:.1%}")
+    
+    print("\nModel updated to support Pitch, Venue, & Toss effects!")

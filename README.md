@@ -35,6 +35,7 @@ cricket-research/
 ├── agents/
 │   └── fixed_agent.py     # Step 3 (TODO)
 ├── backtest/
+│   ├── inplay.py          # In-play strategy backtester — DONE
 │   ├── paper_trade.py     # Step 3 (TODO)
 │   └── clv.py             # Step 4 (TODO)
 ├── tests/
@@ -42,7 +43,8 @@ cricket-research/
 │   ├── test_no_leakage.py # THE GATE — point-in-time discipline
 │   ├── test_odds.py       # odds parse / de-vig / join logic
 │   ├── test_betfair.py    # Betfair stream parse + closing-line logic
-│   └── test_prematch_model.py  # Step 2 done-when: beats coin-flip + calibrated
+│   ├── test_prematch_model.py  # Step 2 done-when: beats coin-flip + calibrated
+│   └── test_inplay.py     # in-play backtester: P&L math + entry causality
 └── README.md
 ```
 
@@ -190,6 +192,62 @@ first wins only **45.3%** of the time, so "back the chaser" alone scores ~0.248
 Brier. Elo/toss/home add little on top. This is exactly the "~50% is fine,
 measure it honestly" outcome the MVP anticipates; the value is a calibrated,
 leakage-free probability to compare against the market in Steps 3–4.
+
+## In-play strategy backtester (`backtest/inplay.py`)
+
+A general engine for testing in-play price-action strategies on the Betfair
+MATCH_ODDS path. **Key data constraint:** Cricsheet has no per-ball timestamps,
+so we can't align "ball N ↔ odds at time T". Instead strategies run on the
+timestamped Betfair stream and settle on the final result.
+
+`build_inplay_ticks` produces one off-anchored, de-vigged tick table for every
+covered match. `minutes` is measured from the **off** (first in-play quote) —
+knowable live, unlike a fraction-of-total-match (which needs the end time and
+would be look-ahead).
+
+A `Strategy` is declarative: **selection** (`pre_fav`/`pre_dog`/`bats_first`/
+`bowls_first`) → **pre-off filter** → **entry trigger** (`odds`/`drift_mult`/
+`prob` ≥/≤ value) → **side** (back/lay) → **time window** → optional
+**exit/cash-out** (close hedged at the first post-entry tick meeting an exit
+trigger, instead of holding to settlement). The engine enters at the first
+qualifying tick using only data up to that instant, so it's leakage-safe by
+construction (`test_inplay.py` corrupts all future ticks and asserts the entry
+doesn't move).
+
+Engine functions: `backtest` (bet log) · `evaluate` (win%, Wilson CI, ROI) ·
+`run_strategies` (ranked table + max-drawdown) · `equity_curve` / `max_drawdown`
+(risk) · `by_segment` (per-season stability) · `sweep` (robustness across
+thresholds) · `save_betlog` (audit).
+
+```bash
+python -m backtest.inplay --rebuild               # build ticks + rank strategies
+python -m backtest.inplay --slippage 0.05         # stress execution
+```
+
+### Example results (266 matches, 2022–2025, 5% commission)
+
+Originating idea — *lay an opening favourite (≤1.8) that drifts during innings 1*:
+
+| strategy | bets | win% | 95% CI | pnl/bet | breakeven% |
+|---|---|---|---|---|---|
+| lay_fav_drift_1.4× | 84 | 72.6 | 62–81 | +0.26u | 61.8 |
+| lay_drifting_fav ≥2.50 | 46 | 71.7 | 58–83 | +0.24u | 61.5 |
+| lay_drifting_fav ≥2.30 | 55 | 69.1 | 56–80 | +0.23u | 58.4 |
+| back_drifting_fav ≥2.30 *(control)* | 55 | 30.9 | 20–44 | −0.28u | 58.4 |
+
+The lay-drift family is consistently +EV across thresholds and **holds up under
+slippage** (still +0.19–0.22u/bet at 5% slippage). The contrarian `back` control
+is the exact mirror image (−0.28u) — a settlement sanity check.
+
+**Per-season stability is not uniform**, though: for `lay_fav_drift_1.4×` the
+edge is concentrated in 2022 (+0.42u/bet) and 2025 (+0.55u), while **2023 was
+negative (−0.10u)**. With ~20 bets/season the per-season noise is large — more
+reason to treat this as a research signal, not a proven edge.
+
+**Honest caveats:** small samples (wide CIs); 2022–2025 IPL only; fills assumed
+at the *traded* price (real laying faces the spread + ~5s in-play bet delay —
+`--slippage` stresses this); thresholds not exhaustively swept. This is a
+research signal, not advice.
 
 ## Not in the MVP
 

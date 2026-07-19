@@ -80,3 +80,28 @@ def test_bz2_files_are_read(tmp_path, tidy):
     bz.write_bytes(bz2.compress(raw))
     from_bz2 = betfair.parse_market_stream(bz)
     pd.testing.assert_frame_equal(from_bz2, tidy)
+
+
+def test_parse_stream_lines_matches_file(tidy):
+    # The line-level core and the file wrapper must agree.
+    lines = FIXTURE.read_text(encoding="utf-8").splitlines()
+    pd.testing.assert_frame_equal(betfair.parse_stream_lines(lines), tidy)
+
+
+def test_date_from_tar_path():
+    assert betfair._date_from_tar_path("BASIC/2021/Oct/5/30465948/30465948.bz2") == "2021-10-05"
+    assert betfair._date_from_tar_path("BASIC/2024/Mar/22/123/1.99.bz2") == "2024-03-22"
+    assert betfair._date_from_tar_path("garbage.bz2") is None
+
+
+def test_non_match_odds_market_is_skipped():
+    """A COMPLETED_MATCH market (other type in the same archive) yields no rows."""
+    completed = (
+        '{"op":"mcm","pt":1620000000000,"mc":[{"id":"1.999",'
+        '"marketDefinition":{"marketType":"COMPLETED_MATCH","inPlay":false,'
+        '"marketTime":"2021-05-09T10:00:00.000Z","status":"OPEN",'
+        '"runners":[{"id":1,"name":"Yes","sortPriority":1},'
+        '{"id":2,"name":"No","sortPriority":2}]},'
+        '"rc":[{"ltp":1.5,"id":1}]}]}'
+    )
+    assert betfair.parse_stream_lines([completed]).empty

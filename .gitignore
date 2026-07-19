@@ -11,14 +11,16 @@ state/sessions/
 **/*_profile/
 config.local.py
 
-# ── Large / regenerable data (keep the tree, ignore the bulk) ─────────────
-# Raw feeds and DBs are big and reproducible from source — don't version them.
+# ── Data: CODE-ONLY repo — runtime/captured data stays local ──────────────
+# This repo is a code backup. Raw feeds, DBs, live snapshots and the churning
+# processed outputs (arb dumps, price history, reports, parquets) are large,
+# constantly rewritten, or private betting data — kept OUT of version control.
 data/raw/
 data/db/
 data/live/
-# Keep curated reference data and processed outputs you can't easily rebuild:
+data/processed/
+# Keep only curated reference data you can't rebuild from source:
 !data/reference/
-!data/processed/
 
 # ── Bulk data still living under apps/ (Phase 2 hoist not done yet) ───────
 # Large and regenerable; kept out so this stays a CODE backup. Drop these lines
@@ -42,7 +44,50 @@ ops/logs/
 .DS_Store
 Thumbs.db
 
-# These two apps carry their own .git (pre-monorepo history) and are committed
-# in place. Tracking them here would store an empty gitlink, not their files.
-apps/edge_dashboard/
-apps/odds_dashboard/
+# apps/odds_dashboard and apps/edge_dashboard were formerly nested git repos; they
+# have been flattened into this repo so all code is tracked here. Their old inner
+# histories are parked as .git_disabled/ (ignored below) and are not pushed.
+.git_disabled/
+
+# ── App-local DATA (code-only repo: these stay on the machine) ────────────
+# Captured player spreadsheets, batch outputs, deliveries, debug dumps and
+# screenshots produced by the edge pipeline. The CODE that reads/writes them is
+# tracked; the data itself is large, regenerable, or private and is not pushed.
+*.csv
+*.xlsx
+*.parquet
+apps/edge_dashboard/api_dumps/
+apps/edge_dashboard/scraper_state/
+apps/*/debug_*.png
+apps/*/*.png
+apps/*/after_login.png
+data/processed/report/
+# Cricsheet raw JSON (historical ball-by-ball) is large and downloadable from
+# cricsheet.org — the tools that consume it are tracked, the data is not.
+apps/edge_dashboard/cricsheet/
+apps/ratings/ipl_json/
+apps/ratings/deliveries.csv
+
+# Runtime caches / dumps written by the apps at run time (regenerated on the fly).
+# player_aliases.json is NOT here on purpose — it is hand-curated config, tracked.
+apps/odds_dashboard/venue_cache.json
+apps/odds_dashboard/wickets_cache.json
+apps/odds_dashboard/score_dump.json
+apps/edge_dashboard/_match_worklist.json
+apps/edge_dashboard/verify_results.json
+data/processed/shadow/
+
+# Edge pipeline batch-data dirs (enrich/verify/backtest outputs) and arb dumps —
+# hundreds of generated JSON blobs. The builders that emit them are tracked code;
+# the emitted data is not.
+apps/edge_dashboard/enrich/
+apps/edge_dashboard/enrich2/
+apps/edge_dashboard/enrich3/
+apps/edge_dashboard/enrich4/
+apps/edge_dashboard/enrich5/
+apps/edge_dashboard/enrich6/
+apps/edge_dashboard/verify/
+apps/edge_dashboard/backtest/
+apps/edge_dashboard/backup_20260705_1946/
+apps/edge_dashboard/scratch/
+data/processed/arb_dumps/

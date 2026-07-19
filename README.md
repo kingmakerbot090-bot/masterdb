@@ -19,10 +19,30 @@ cricket/
 │   └── sessions/        exchange login sessions
 ├── libs/cricketlib/ shared code — paths.py is the key file
 └── apps/
+    ├── dashboard/       BOTH dashboards as tabs of one app    (port 8501) ← start here
     ├── edge_dashboard/  arb + hedge + Cricsheet predictions   (port 8530, was newdash)
     ├── odds_dashboard/  live odds across all exchanges        (port 8501, dash+googledash merged)
     └── ratings/         player rating model / simulator       (was tonybloom)
 ```
+
+## Running the dashboards
+
+```bash
+# One server, two tabs (Live Odds | Edge) — the normal way in
+apps/odds_dashboard/.venv/Scripts/python -m streamlit run apps/dashboard/app.py --server.port 8501
+```
+
+`apps/dashboard/` owns no UI: it imports the other two and renders each in a tab. Both still
+run standalone on their own ports — see `apps/odds_dashboard/CLAUDE.md` for the embedding
+contract (`ODDS_EMBED` / `EDGE_EMBED`, no `st.stop()`, page-reload guards).
+
+**Logging in is manual** (`MANUAL_LOGIN = True` in `apps/odds_dashboard/config.py`): scrapers
+never type credentials — they wait for you in the browser window, then save the session.
+
+**Environment note:** the `.venv` in `apps/odds_dashboard` needs CPython **3.14.3** (its wheels
+are `cp314`). `pyvenv.cfg` must point `home` at a real 3.14.3 install, and `cricketlib` is an
+editable install whose finder module hardcodes an absolute path — both break if the repo is
+copied between machines. `ops/stack.ps1` hardcodes `$REPO`/`$SYS_PY` too.
 
 ## The rule
 

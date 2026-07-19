@@ -1,0 +1,17 @@
+{
+  "_comment": "Add entries when you see duplicate rows. Key = what the exchange shows (lowercase, after structural stripping). Value = canonical key (lowercase, no ' run' suffix).",
+  "danielle wyatt": "hodge",
+  "danni wyatt": "hodge",
+  "danni wyatt-hodge": "hodge",
+  "wyatt-hodge": "hodge",
+  "richa": "ghosh",
+  "radha": "yadav",
+  "smriti": "mandhana",
+  "deepti": "sharma",
+  "harmanpreet": "kaur",
+  "jemimah": "rodrigues",
+  "shefali": "verma",
+  "shefali verma": "verma",
+  "shivam dube": "dube",
+  "shivam": "dube"
+}

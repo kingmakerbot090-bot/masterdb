@@ -1,0 +1,15 @@
+# Cricsheet raw data (large; re-downloadable via refresh.py)
+cricsheet/
+cricsheet_stats.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets
+.anthropic_key
+
+# Logs / temp
+*.log
+_shot*.py
+_*.png

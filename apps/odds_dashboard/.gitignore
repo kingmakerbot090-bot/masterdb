@@ -1,0 +1,42 @@
+# Sessions — contain login cookies, never commit
+sessions/*.json
+
+# Chrome profile (binary, huge)
+peach_profile/
+
+# Databases
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Streamlit
+.streamlit/
+
+# Logs (rotated and live)
+*.log
+
+# Debug / temp screenshots and dumps
+debug_*.png
+debug_*.json
+debug_*.html
+*.png
+*.html
+
+# Data files
+score_data.json
+dom_odds.json
+net_*.json
+api_dumps/
+
+# Runtime state — Chrome PID, game-link cache, startup error dumps (ephemeral)
+scraper_state/
+startup_err.txt
+
+# Untracked local overrides (real credentials) - loaded at the end of config.py
+config.local.py

@@ -1,0 +1,11 @@
+playwright>=1.44.0
+playwright-stealth>=1.0.6
+streamlit>=1.35.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+httpx>=0.26.0
+pandas>=2.2.0
+pydantic>=2.7.0
+loguru>=0.7.2
+pytest>=8.2.0
+pytest-asyncio>=0.23.0

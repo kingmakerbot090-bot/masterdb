@@ -83,8 +83,26 @@ if ($ka) {
     }
 }
 
+# 3. price_poller -- headless capture of live prices into price_history.jsonl.
+# Without this NOTHING is written to history; the dashboard itself does not log. This is
+# the durable dataset the research pipeline (CLV, backtests) is built on, so it must run
+# whenever the stack is up. -u = unbuffered, so a crash leaves its traceback in the log.
+$poller = Get-CimInstance Win32_Process |
+          Where-Object { $_.Name -match 'python' -and $_.CommandLine -like '*price_poller.py*' }
+if ($poller) {
+    Write-Host "price_poller already capturing" -ForegroundColor Yellow
+} else {
+    Write-Host "starting price_poller (captures live prices -> price_history.jsonl) ..."
+    $EDGE = Join-Path $REPO "apps\edge_dashboard"
+    Start-Process -FilePath $PY -ArgumentList '-u','price_poller.py' `
+        -WorkingDirectory $EDGE -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $LOGDIR "poller_out.log") `
+        -RedirectStandardError  (Join-Path $LOGDIR "poller_err.log")
+}
+
 Write-Host ""
 Write-Host "Open http://localhost:8501  (tabs: Live Odds | Edge | Meter)" -ForegroundColor Cyan
 Write-Host "If a book shows a login window, log in by hand -- scraping resumes automatically."
 Write-Host "Peach CDP Chrome (:9222) spawns on its own once the stack is running."
+Write-Host "Prices are being captured to data/processed/price_history.jsonl (poller running)."
 Start-Sleep -Seconds 2

@@ -1,0 +1,81 @@
+{
+  "_note": "SYNTHETIC test fixture - NOT real betting data. Mimics two The Odds API v4 historical h2h snapshots (an early 'entry' snapshot and a near-commence 'closing' snapshot) for one IPL match, used only to unit-test odds.py parsing/de-vig/mapping logic.",
+  "snapshots": [
+    {
+      "timestamp": "2017-04-05T11:00:00Z",
+      "previous_timestamp": "2017-04-05T10:00:00Z",
+      "next_timestamp": "2017-04-05T13:55:00Z",
+      "data": [
+        {
+          "id": "evt_srh_rcb_2017",
+          "sport_key": "cricket_ipl",
+          "commence_time": "2017-04-05T14:00:00Z",
+          "home_team": "Sunrisers Hyderabad",
+          "away_team": "Royal Challengers Bengaluru",
+          "bookmakers": [
+            {
+              "key": "pinnacle",
+              "last_update": "2017-04-05T11:00:00Z",
+              "markets": [
+                {"key": "h2h", "last_update": "2017-04-05T11:00:00Z",
+                 "outcomes": [
+                   {"name": "Sunrisers Hyderabad", "price": 1.80},
+                   {"name": "Royal Challengers Bengaluru", "price": 2.10}
+                 ]}
+              ]
+            },
+            {
+              "key": "betfair",
+              "last_update": "2017-04-05T11:00:00Z",
+              "markets": [
+                {"key": "h2h", "last_update": "2017-04-05T11:00:00Z",
+                 "outcomes": [
+                   {"name": "Sunrisers Hyderabad", "price": 1.83},
+                   {"name": "Royal Challengers Bengaluru", "price": 2.05}
+                 ]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "timestamp": "2017-04-05T13:55:00Z",
+      "previous_timestamp": "2017-04-05T11:00:00Z",
+      "next_timestamp": null,
+      "data": [
+        {
+          "id": "evt_srh_rcb_2017",
+          "sport_key": "cricket_ipl",
+          "commence_time": "2017-04-05T14:00:00Z",
+          "home_team": "Sunrisers Hyderabad",
+          "away_team": "Royal Challengers Bengaluru",
+          "bookmakers": [
+            {
+              "key": "pinnacle",
+              "last_update": "2017-04-05T13:55:00Z",
+              "markets": [
+                {"key": "h2h", "last_update": "2017-04-05T13:55:00Z",
+                 "outcomes": [
+                   {"name": "Sunrisers Hyderabad", "price": 1.70},
+                   {"name": "Royal Challengers Bengaluru", "price": 2.25}
+                 ]}
+              ]
+            },
+            {
+              "key": "betfair",
+              "last_update": "2017-04-05T13:55:00Z",
+              "markets": [
+                {"key": "h2h", "last_update": "2017-04-05T13:55:00Z",
+                 "outcomes": [
+                   {"name": "Sunrisers Hyderabad", "price": 1.72},
+                   {"name": "Royal Challengers Bengaluru", "price": 2.20}
+                 ]}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

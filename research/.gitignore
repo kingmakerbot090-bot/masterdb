@@ -1,0 +1,26 @@
+# Data: raw zips, extracted JSON, and derived tables are all gitignored.
+data/
+
+# Large raw archives kept in the repo root (Betfair historical, etc.)
+*.tar
+*.tar.bz2
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# cricketantigravity is a separate, unrelated project that happens to live
+# in this folder locally (its own nested git repo) - never track it here.
+cricketantigravity/
+cricketantigravity.zip
